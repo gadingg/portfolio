@@ -15,9 +15,9 @@ const theme = {
   '--border': palette.line,
   '--border-strong': palette.controlLine,
   '--wm-control': palette.controlLine,
-  '--amber': palette.start,
-  '--admin-accent-text': palette.buttonText,
-  '--admin-accent-gradient': `linear-gradient(${palette.angle}deg, ${palette.start}, ${palette.end})`,
+  '--amber': '#d9a64b',
+  '--admin-accent-text': '#0c0e10',
+  '--admin-accent-gradient': 'linear-gradient(135deg, #d9a64b, #f0be67)',
 } as CSSProperties;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

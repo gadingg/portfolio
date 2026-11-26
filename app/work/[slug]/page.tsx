@@ -57,9 +57,7 @@ export async function generateMetadata({
   const project = await getPublishedProjectBySlug(slug);
 
   if (!project) {
-    return {
-      title: 'Project Not Found · Gading Portfolio',
-    };
+    notFound();
   }
 
   return {
@@ -104,19 +102,35 @@ export default async function StudyCasePage({
     || '';
   const outcome = presentation?.impact || projectOutcome(blocks) || '';
 
-  if(presentation?.layout)return <div className="showcase" id="case-top">
-    <StudyCaseHeader projectTitle={project.title}/>
-    <div className="case-editorial"><VisualLayout layout={editorialCaseLayout(presentation.layout, presentation, true)}/></div>
-    <CaseMotion motion={caseMotion(presentation)} portal/>
-    <div className="section-shell case-narrative mx-auto max-w-3xl"><NextProjectNav nextProject={nextProject}/></div>
-    <AuraFooter/>
-  </div>;
+  if(presentation?.layout){
+    const layout=editorialCaseLayout(presentation.layout, presentation, true);
+    const body=(
+      <>
+        <div className="case-editorial"><VisualLayout layout={layout}/></div>
+        <CaseMotion motion={caseMotion(presentation)} portal/>
+        <div className="section-shell case-narrative mx-auto max-w-3xl"><NextProjectNav nextProject={nextProject}/></div>
+      </>
+    );
+    return <div className="showcase" id="case-top">
+      <StudyCaseHeader projectTitle={project.title}/>
+      {/<main\b/i.test(layout.html)?body:<main id="main-content" tabIndex={-1}>{body}</main>}
+      <AuraFooter/>
+    </div>;
+  }
+
+  const hasOverview = Boolean(problem || approach || outcome);
+  const firstBlockHeading = blocks[0]?.block_type === 'heading'
+    ? ((blocks[0].content_json as { text?: string })?.text || '').trim()
+    : '';
+  const narrativeBlocks = hasOverview && /^(project\s*overview|overview)$/i.test(firstBlockHeading)
+    ? blocks.slice(1)
+    : blocks;
 
   return (
     <div className="showcase" id="case-top">
       <StudyCaseHeader projectTitle={project.title} />
 
-      <main className="case-page">
+      <main id="main-content" tabIndex={-1} className="case-page">
         <article className="section-shell">
           <a
             href="/#work"
@@ -159,7 +173,7 @@ export default async function StudyCasePage({
           {presentation&&<CaseMotion motion={caseMotion(presentation)}/>}
 
           <div className="case-narrative mx-auto mt-12 max-w-3xl">
-            {blocks.length > 0 && <StudyCaseRenderer blocks={blocks} />}
+            {narrativeBlocks.length > 0 && <StudyCaseRenderer blocks={narrativeBlocks} />}
             <NextProjectNav nextProject={nextProject} />
           </div>
         </article>

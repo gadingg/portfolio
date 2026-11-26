@@ -13,7 +13,7 @@ export async function WorksCollection({kind='all'}:{kind?:WorkKind|'all'}) {
   const selected = items.filter(item => item.published && isReadyWork(item) && (kind === 'all' || item.kind === kind));
   return <div className="showcase" id="case-top">
     <StudyCaseHeader />
-    <main className="section-shell collection-page">
+    <main id="main-content" tabIndex={-1} className="section-shell collection-page">
       <a className="text-link case-back" href="/#work"><ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio</a>
       <div className="collection-intro"><h1>{kind==='all'?'Portfolio':workLabels[kind]}</h1><p className="collection-count" role="status" aria-live="polite" aria-atomic="true" data-filter-status>{selected.length} {selected.length===1?'project':'projects'}</p></div>
       <div dangerouslySetInnerHTML={{__html:workFiltersHTML(kind,false,true)}}/>
@@ -27,6 +27,5 @@ export async function WorksCollection({kind='all'}:{kind?:WorkKind|'all'}) {
     <AuraFooter />
     <script id="initial-works" type="application/json" dangerouslySetInnerHTML={{__html:worksJSON(items)}}/>
     <Script src="/assets/js/works.js" strategy="afterInteractive" />
-    <Script src="/assets/js/contact-copy.js" strategy="afterInteractive" />
   </div>;
 }

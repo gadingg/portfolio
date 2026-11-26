@@ -1,39 +1,35 @@
-import React from 'react';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { StudyCaseHeader } from '@/components/public/study-case/StudyCaseHeader';
+import { AuraFooter } from '@/components/public/study-case/AuraFooter';
 
 export default function NotFound() {
   return (
-    <div
-      style={{
-        minHeight: '80vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '24px',
-      }}
-    >
-      <div style={{ maxWidth: '480px' }}>
-        <p className="eyebrow" style={{ color: 'var(--amber)', marginBottom: '16px' }}>
-          404 · NOT FOUND
+    <div className="showcase" id="case-top">
+      <StudyCaseHeader />
+      <main id="main-content" tabIndex={-1} className="section-shell collection-page not-found-page">
+        <a className="text-link case-back" href="/#work">
+          <ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio
+        </a>
+        <p className="work-category" style={{ color: 'var(--accent)', marginBottom: '12px' }}>
+          404 · Not found
         </p>
-        <h1
-          style={{
-            fontSize: 'clamp(2.5rem, 5vw, 4rem)',
-            fontWeight: 600,
-            letterSpacing: '-0.04em',
-            margin: '0 0 16px',
-          }}
-        >
-          This project doesn&apos;t exist.
+        <h1 style={{ fontSize: 'clamp(34px, 5vw, 56px)', marginBottom: '16px' }}>
+          Page not found.
         </h1>
-        <p style={{ color: 'var(--muted)', fontSize: '15px', lineHeight: 1.7, marginBottom: '32px' }}>
-          The case study you are looking for might have been moved, unpublished, or does not exist.
+        <p style={{ color: 'var(--secondary)', maxWidth: '52ch', marginBottom: '28px' }}>
+          The page or case study you are looking for may have moved or is no longer published.
         </p>
-        <Link href="/#recent-works" className="button button--primary">
-          BACK TO WORKS →
-        </Link>
-      </div>
+        <div className="actions">
+          <Link href="/#work" className="button button-primary">
+            Back to portfolio
+          </Link>
+          <Link href="/works" className="button button-outline">
+            Browse all works
+          </Link>
+        </div>
+      </main>
+      <AuraFooter />
     </div>
   );
 }

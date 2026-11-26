@@ -8,7 +8,7 @@ function CVDescription({text}:{text:string}) {
 
 export function CVContent({site,preview=false,embedded=false}:{site:SiteContent;preview?:boolean;embedded?:boolean}) {
   const {cv,values}=site;
-  return (
+  const content = (
     <article className={embedded?'cv-page cv-embedded':'cv-page'} lang="en">
       <header className="cv-header" data-cv-section="profile">
         <div>
@@ -35,9 +35,9 @@ export function CVContent({site,preview=false,embedded=false}:{site:SiteContent;
       <section data-cv-section="experience">
         <h2>Selected Experience</h2>
         <div className="cv-list">
-          {cv.experience.map(({title:role,period,description}) => (
-            <div className="cv-entry" key={role}>
-              <div><h3>{role}</h3><p>{period}</p></div>
+          {cv.experience.map(({title:role,period,description},index) => (
+            <div className="cv-entry" key={`${role}-${period}-${index}`}>
+              <div><h3>{role}</h3><p>{period.replace(/\bSekarang\b/gi, 'Present')}</p></div>
               <CVDescription text={description}/>
             </div>
           ))}
@@ -57,10 +57,13 @@ export function CVContent({site,preview=false,embedded=false}:{site:SiteContent;
       </section>
       {cv.languages && <section data-cv-section="profile"><h2>Languages</h2><p>{cv.languages}</p></section>}
 
-      <footer className="cv-footer">
-        <a href={values.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
-        <a href={values.instagram} target="_blank" rel="noreferrer">{values.instagramLabel}</a>
-      </footer>
+      {(values.whatsapp || values.instagram) && (
+        <footer className="cv-footer">
+          {values.whatsapp && <a href={values.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>}
+          {values.instagram && <a href={values.instagram} target="_blank" rel="noreferrer">{values.instagramLabel || 'Instagram'}</a>}
+        </footer>
+      )}
     </article>
   );
+  return embedded ? content : <main id="main-content" tabIndex={-1}>{content}</main>;
 }

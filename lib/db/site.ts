@@ -58,7 +58,14 @@ const withSiteDefaults = (site: SiteContent): SiteContent => {
   };
   for (const [key, [previous, next]] of Object.entries(editorialDefaults)) if (previous.includes(values[key]?.replace(/\u00a0/g, ' ').trim())) values[key] = next;
   // Replace the previous CV edition on read, then retain edits saved against this edition.
-  const cv = site.cv.sourceVersion === defaultCV.sourceVersion ? site.cv : structuredClone(defaultCV);
+  const sourceCV = site.cv.sourceVersion === defaultCV.sourceVersion ? site.cv : structuredClone(defaultCV);
+  const cv = {
+    ...sourceCV,
+    experience: sourceCV.experience.map(item => ({
+      ...item,
+      period: item.period.replace(/\bSekarang\b/gi, 'Present'),
+    })),
+  };
   return refineSiteCopy({ ...site, values, cv, palette: resolvePalette(site.palette) });
 };
 export const getSiteDocument = async () => {
@@ -231,6 +238,7 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
       $(card).find('p,summary,.sample-label').remove();
     });
   });
+  $('.capability-ai .ai-core use').attr('href', '/assets/icons/lucide.svg#cpu');
   $('.capability-web .browser-front').each((_index,element)=>{if(!$(element).find('.browser-progress').length)$(element).append('<span class="browser-progress"></span>');});
   $('.capability-ai .ai-scene').each((_index,element)=>{if(!$(element).find('.ai-packet').length)$(element).append('<span class="ai-packet"></span>');});
   $('.process-section').each((_i, section) => {
@@ -269,6 +277,10 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
     svg.prepend('<defs data-palette-gradient><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:var(--accent)"/><stop offset="100%" style="stop-color:var(--accent-end)"/></linearGradient></defs>');
     svg.find('.pipeline-fill').attr('style','stroke:url(#'+id+')');
   });
+  $('html').attr('lang', 'en');
+  if (!$('link[rel="icon"]').length) {
+    $('head').append('<link rel="icon" href="/assets/icon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32">');
+  }
   $('head').append($('<style data-public-palette>').text(paletteCSS(site.palette)));
   return $.html();
 }

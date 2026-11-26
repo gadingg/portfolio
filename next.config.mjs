@@ -25,7 +25,7 @@ const nextConfig = {
   async headers() {
     return [
       { source: '/(.*)', headers: securityHeaders },
-      { source: '/', headers: [{key:'Content-Security-Policy',value:contentSecurityPolicy.replace("frame-src https:", "frame-src 'self' https:")}] },
+      { source: '/', headers: [{key:'Content-Security-Policy',value:contentSecurityPolicy.replace("frame-src ", "frame-src 'self' ")}] },
       { source: '/cv', has: [{type:'query',key:'dialog',value:'1'}], headers: [
         {key:'Content-Security-Policy',value:contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'")},
         {key:'X-Frame-Options',value:'SAMEORIGIN'},

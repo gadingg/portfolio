@@ -3,7 +3,19 @@
   if (window.__portfolioEngagement || ['localhost','127.0.0.1','[::1]'].includes(location.hostname) || location.pathname.startsWith('/admintgadink') || document.body.dataset.cmsPreview === 'true' || window.self !== window.top || navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return;
   window.__portfolioEngagement = true;
   const recent = new Map();
-  const works = fetch('/api/works').then(response=>response.ok?response.json():{items:[]}).then(data=>data.items.filter(item=>!item.demo)).catch(()=>[]);
+  function readInitialWorks() {
+    const initial = typeof document.getElementById === 'function' ? document.getElementById('initial-works') : null;
+    if (!initial?.textContent) return null;
+    try {
+      const data = JSON.parse(initial.textContent);
+      if (Array.isArray(data.items)) return data.items.filter(item => !item.demo);
+    } catch { /* fall back to API */ }
+    return null;
+  }
+  const initialItems = readInitialWorks();
+  const works = initialItems
+    ? Promise.resolve(initialItems)
+    : fetch('/api/works').then(response=>response.ok?response.json():{items:[]}).then(data=>data.items.filter(item=>!item.demo)).catch(()=>[]);
   function record(type, workId) {
     const key = `${type}:${workId || ''}`, now = Date.now();
     if (now - (recent.get(key) || 0) < 1500) return;

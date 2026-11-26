@@ -101,42 +101,42 @@ components:
 
 **Creative North Star: "The Work Leads"**
 
-A near-black canvas gives actual work the visual space to carry Gading's creative marketing and problem-solving identity. Warm white, broad Manrope lettering, and clear orange actions make the interface confident without competing with the artwork. English headings and action labels sit alongside natural Indonesian explanations.
+A near-black charcoal canvas gives actual work the visual space to carry Gading's creative marketing and problem-solving identity. Warm white, broad Manrope lettering, and crisp Arctic Sprint sky-to-cyan actions make the interface confident without competing with the artwork. English headings and UI controls support case studies written in English or Indonesian.
 
 This records the implemented public showcase, work collections, and case-study system, scoped by the showcase body class. It does not govern the admin or CV surfaces. The palette and component rules are extracted from `public/assets/css/showcase.css`, the public homepage, and the public collection and case-study components; page composition remains in the surface briefs.
 
 **Key Characteristics:**
 - Large artwork leads; homepage design and video showcases use a bottom title overlay, while archive captions remain outside.
 - Confident sans headings and quieter, readable explanations.
-- Flat dark surfaces, thin dividers, and compact rectangular controls.
-- Orange actions and emphasis, with an orange contact surface.
+- Flat charcoal surfaces, thin borders, and compact rectangular controls (`6px` filters, `8px` buttons/inputs, `12px` media frames).
+- Arctic Sprint blue-to-cyan actions and emphasis (`#5ab2f7` → `#12cff3`), keeping admin amber (`#d9a64b`) separate.
 - Small interaction responses that respect reduced motion.
 
 ## Colors
 
-Warm text and vivid orange sit on dark, slightly green neutrals.
+Warm off-white text and Arctic Sprint sky blue sit on charcoal neutrals.
 
 ### Primary
-- **Signal Orange** (`accent`): primary actions, selected emphasis in headings, small functional icons, focus outlines, and the contact section. Its hover variant lightens primary controls.
+- **Arctic Sprint** (`accent` `#5ab2f7`, `accent-end` `#12cff3`): primary gradient actions, selected emphasis in headings, small functional icons, focus outlines, and interactive pipeline states. Its hover variant brightens primary controls.
 
 ### Neutral
-- **Near-black Canvas** (`canvas`): page foundation, text on orange, and dark actions.
-- **Deep Olive Surface** (`surface`): archive, dialogs, and media recovery states.
-- **Warm White** (`ink`): headings, main content, and selected filters.
-- **Quiet Sage** (`secondary`): explanatory copy, captions, and supporting navigation.
-- **Structural Olive** (`line`): section and content dividers.
-- **Control Olive** (`control-line`): interactive outlines and link underlines; deliberately clearer than structural dividers.
+- **Charcoal Canvas** (`canvas` `#0c0e10`): page foundation, text on bright buttons, and dark actions.
+- **Dark Slate Surface** (`surface` `#171a1d`): card surfaces, archive frames, dialogs, and media recovery states.
+- **Warm White** (`ink` `#f3f0e8`): headings, main content, and selected filters.
+- **Quiet Sage** (`secondary` `#b6b8ae`): explanatory copy, captions, and supporting navigation.
+- **Charcoal Line** (`line` `#353a3e`): section and content dividers.
+- **Control Slate** (`control-line` `#858a8e`): interactive outlines and link underlines; deliberately clearer than structural dividers.
 
-Artwork also uses cream, sage, lime, and rust as local image-composition colors. These are not additional interface accents.
+Artwork also uses cream, sage, lime, and sky as local image-composition colors. These are not additional interface accents.
 
-**The Action and Emphasis Rule.** Use orange for intentional emphasis and interaction, including the existing full-color contact surface; it is not a blanket restriction to small accents.
+**The Action and Emphasis Rule.** Use Arctic Sprint sky-to-cyan intentionally for interactive emphasis and primary controls without turning whole background surfaces neon.
 
 ## Typography
 
 **Display Font:** Manrope, with Arial and sans-serif fallbacks.
 **Body Font:** The same locally hosted Manrope family.
 
-The system pairs broad, tightly spaced headings with relaxed paragraph leading. The source loads regular and extra-bold font files; fallback fonts are compatibility behavior rather than a separate display identity.
+The system pairs broad, tightly spaced headings with relaxed paragraph leading. Static `400` (regular) and `800` (extrabold) `.ttf` files map to `400–600` and `700–900`; fallback fonts are compatibility behavior rather than a separate display identity.
 
 ### Hierarchy
 - **Display:** the fluid, extra-bold hero role in the frontmatter.

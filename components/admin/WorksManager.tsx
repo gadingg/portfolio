@@ -439,7 +439,7 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
 
           {incompleteOnly && <div className="wm-filter-status"><span>Belum lengkap · {visible.length} portofolio</span><button type="button" className="wm-button" onClick={() => {setIncompleteOnly(false);setReorderMode(false);}}>Lihat semua</button></div>}
           <div className="wm-toolbar">
-            {reorderMode && <button type="button" className="wm-button" onClick={() => setReorderMode(false)}><Check size={18}/>Selesai</button>}
+            {reorderMode && <button type="button" className="wm-button" aria-label="Selesai atur urutan" onClick={() => setReorderMode(false)}><Check size={18} aria-hidden="true"/>Selesai</button>}
             <label className="wm-search"><span className="wm-sr-only">Cari portofolio</span><Search size={18} aria-hidden="true"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Cari judul…" /></label>
             <div className="wm-create-actions">
               <button type="button" className="wm-button wm-primary" disabled={busy} onClick={() => {setShowImport(false);add();}}><Plus size={18} aria-hidden="true"/>{addLabel}</button>

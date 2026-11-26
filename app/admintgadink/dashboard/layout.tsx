@@ -24,7 +24,7 @@ export default async function AdminDashboardLayout({
   return (
     <AdminChangesProvider><AdminToasts><div className="admin-shell">
       <AdminSidebar />
-      <main className="admin-main">{children}</main>
+      <main id="main-content" tabIndex={-1} className="admin-main">{children}</main>
     </div></AdminToasts></AdminChangesProvider>
   );
 }

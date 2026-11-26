@@ -15,15 +15,37 @@
   const search=filters?.querySelector('[data-work-search]');
   let filterKind=filters?.querySelector('[aria-pressed="true"]')?.dataset.filterKind||'all';
   let snapshot=null,exploring=false;
+  const isCollectionPage=groups.some(group=>group.dataset.collection);
+  if(isCollectionPage&&search){
+    const initialQuery=new URLSearchParams(location.search).get('q');
+    if(initialQuery){search.value=initialQuery;exploring=true;}
+  }
   const matchesSearch=item=>[item.title,item.description,item.caseStudy?.problem,item.caseStudy?.solution].filter(Boolean).join(' ').normalize('NFKC').toLocaleLowerCase().includes((search?.value||'').trim().normalize('NFKC').toLocaleLowerCase());
   let filterFrame,filterTransition;
+  function syncSearchURL(){
+    if(!isCollectionPage||!window.history?.replaceState)return;
+    const url=new URL(location.href);
+    const query=(search?.value||'').trim();
+    if(query)url.searchParams.set('q',query);
+    else url.searchParams.delete('q');
+    history.replaceState(null,'',`${url.pathname}${url.search}${url.hash}`);
+  }
+  function resetFilters(){
+    clearTimeout(searchTimer);
+    if(search)search.value='';
+    filterKind=groups.find(g=>g.dataset.collection)?.dataset.workKind||'all';
+    if(!groups.some(g=>g.dataset.collection))filterKind='all';
+    applyFilters(true);
+    (search||filters?.querySelector(`[data-filter-kind="${filterKind}"]`))?.focus();
+  }
   function applyFilters(keepSection=false){
     if(!snapshot)return;
     exploring=true;
     filters.querySelectorAll('[data-filter-kind]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filterKind===filterKind)));
-    if(groups.some(group=>group.dataset.collection)){
+    if(isCollectionPage){
       const heading=document.querySelector('.collection-intro h1');
       if(heading)heading.textContent=filterKind==='all'?'Portfolio':filters.querySelector(`[data-filter-kind="${filterKind}"]`).textContent;
+      syncSearchURL();
     }
     renderItems(snapshot);
     if(homepage&&keepSection){
@@ -35,7 +57,13 @@
       if(!reduced.matches&&results?.animate)filterTransition=results.animate([{opacity:.65},{opacity:1}],{duration:200,easing:'ease-out'});
     }
   }
-  filters?.querySelectorAll('[data-filter-kind]').forEach(button=>button.addEventListener('click',()=>{if(filterKind===button.dataset.filterKind)return;filterKind=button.dataset.filterKind;applyFilters(true);}));
+  filters?.querySelectorAll('[data-filter-kind]').forEach(button=>button.addEventListener('click',()=>{
+    if(filterKind===button.dataset.filterKind){
+      if(button.dataset.filterKind==='all'&&search?.value.trim()){search.value='';applyFilters(true);}
+      return;
+    }
+    filterKind=button.dataset.filterKind;applyFilters(true);
+  }));
   let searchTimer;
   search?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(applyFilters,120);});
   document.addEventListener('click',event=>{
@@ -215,14 +243,23 @@
       const status=node('p','','Loading video…');status.setAttribute('role','status');bottom.append(status);
       video.addEventListener('playing',()=>{status.textContent='';});
       video.addEventListener('waiting',()=>{status.textContent='Loading video…';});
-      video.addEventListener('error',()=>{status.textContent='The video could not be played. Close it and try again.';});
+      video.addEventListener('error',()=>{
+        status.textContent='The video could not be played. Check your connection and try again.';
+        if(!bottom.querySelector('[data-retry-video]')){
+          const retry=node('button','button button-outline','Try again');
+          retry.type='button';
+          retry.dataset.retryVideo='true';
+          retry.addEventListener('click',()=>{status.textContent='Loading video…';video.load();video.play().catch(()=>{});});
+          bottom.append(retry);
+        }
+      });
       video.src=file;
       video.play().catch(error=>{if(error.name==='NotAllowedError')status.textContent='Press Play to watch.';});
       const original=instagram(item.url);if(original){const link=node('a','button button-outline','View on Instagram');link.href=original;link.target='_blank';link.rel='noopener noreferrer';bottom.append(link);}return;
     }
     const url=instagram(item.url);
     if (!url||/\/DEMO_VIDEO_\d+\//.test(url)) {
-      body.append(image(item.image,item.imageAlt||item.title),node('p','demo-explanation','Video akan tersedia di sini.'));
+      body.append(image(item.image,item.imageAlt||item.title),node('p','demo-explanation','Video preview will be available here.'));
       return;
     }
     body.append(image(item.image,item.imageAlt||item.title));
@@ -367,6 +404,7 @@
   function renderItems(data, hydrate = false) {
       snapshot=data;
       const eligible=data.items.filter(item=>item.published&&!(item.kind==='webapp'&&item.demo));
+      const allDesigns=eligible.filter(work=>work.kind==='design');
       groups.forEach(group=>{group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=true);const list=group.querySelector('[data-works-list]');
         const homeGroup=!!group.dataset.homepageLimit;
         const kind=filters&&(group.dataset.collection||homeGroup)?filterKind:group.dataset.workKind;
@@ -409,7 +447,7 @@
               if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               if (video) openVideo(item, trigger);
-              else { imageItems = designArtwork(items.filter(work=>work.kind==='design')); openDialog(trigger,item.title); modal.dataset.mode = 'design'; showDesign(imageItems.findIndex(work=>work.id===item.id)); }
+              else { imageItems = designArtwork(allDesigns); openDialog(trigger,item.title); modal.dataset.mode = 'design'; showDesign(imageItems.findIndex(work=>work.id===item.id)); }
             }
             trigger.addEventListener('click', open);
             trigger.addEventListener('keydown', event => {
@@ -419,7 +457,21 @@
           group._updateCarousel?.();
           return;
         }
-        list.replaceChildren(...items.map(item=>card(item,item.kind==='design'?items.filter(work=>work.kind==='design'):items,group.dataset.collection?'h2':homeGroup?'h3':'h4',!!group.querySelector('.editorial-gallery'))));if(!items.length)list.append(node('p','works-message',exploring?'No matching work. Try another search or choose All.':'No portfolio items yet.'));list.scrollLeft=0;list.setAttribute('aria-busy','false');group._updateCarousel?.();
+        list.replaceChildren(...items.map(item=>card(item,item.kind==='design'?allDesigns:items,group.dataset.collection?'h2':homeGroup?'h3':'h4',!!group.querySelector('.editorial-gallery'))));
+        if(!items.length){
+          if(exploring&&filters){
+            const emptyState=node('div','works-empty-state');
+            const message=node('p','works-message','No matching work. Try another search or choose All.');
+            const resetBtn=node('button','button button-outline','Reset search & filter');
+            resetBtn.type='button';
+            resetBtn.addEventListener('click',resetFilters);
+            emptyState.append(message,resetBtn);
+            list.append(emptyState);
+          }else{
+            list.append(node('p','works-message','No portfolio items yet.'));
+          }
+        }
+        list.scrollLeft=0;list.setAttribute('aria-busy','false');group._updateCarousel?.();
       });
       if(filters){
         filters.querySelectorAll('button,input').forEach(control=>control.disabled=false);
@@ -430,18 +482,18 @@
           if(homepage){const shown=results.querySelectorAll('.work-card').length;status.textContent=`Showing ${shown} of ${count} projects.`;}
           else if(!exploring&&!collection)status.textContent='';
           else if(count||collection)status.textContent=`${count} ${count===1?'project':'projects'}`;
-          else status.textContent='No matching work. Try another search or choose All.';
+          else status.textContent='No matching work.';
         }
       }
       document.dispatchEvent(new Event('portfolio:works-ready'));
   }
   async function load() {
     if(loading)return;loading=true;const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
-    groups.forEach(group=>{const list=group.querySelector('[data-works-list]');list.setAttribute('aria-busy','true');if(!list.childElementCount){for(let i=0;i<3;i++){const skeleton=node('div','work-card work-loading-skeleton');skeleton.setAttribute('aria-hidden','true');list.append(skeleton);}}group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=true);group.querySelectorAll('[data-retry-works]').forEach(node=>node.disabled=true);});
+    groups.forEach(group=>{const list=group.querySelector('[data-works-list]');list.setAttribute('aria-busy','true');list.querySelectorAll('.work-loading-skeleton').forEach(node=>node.remove());if(!list.querySelector('.work-card')){list.replaceChildren();for(let i=0;i<3;i++){const skeleton=node('div','work-card work-loading-skeleton');skeleton.setAttribute('aria-hidden','true');list.append(skeleton);}}group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=true);group.querySelectorAll('[data-retry-works]').forEach(node=>node.disabled=true);});
     try {
       const res=await fetch(document.body.dataset.cmsPreview?'/api/admin/works-preview':'/api/works',{signal:controller.signal,cache:'no-store'});if(!res.ok)throw Error('load');const data=await res.json();if(!Array.isArray(data.items))throw Error('data');
       renderItems(data);
-    } catch {groups.forEach(group=>{const list=group.querySelector('[data-works-list]');if(!list.querySelector('.work-card'))list.replaceChildren();group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=false);});}
+    } catch {groups.forEach(group=>{const list=group.querySelector('[data-works-list]');list.querySelectorAll('.work-loading-skeleton').forEach(node=>node.remove());if(!list.querySelector('.work-card'))list.replaceChildren();group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=false);});}
     finally{clearTimeout(timeout);loading=false;groups.forEach(group=>{group.querySelector('[data-works-list]').setAttribute('aria-busy','false');group.querySelectorAll('[data-retry-works]').forEach(node=>node.disabled=false);});}
   }
   groups.forEach(group=>group.querySelector('[data-retry-works]')?.addEventListener('click',load));

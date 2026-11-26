@@ -91,6 +91,7 @@ export function editorialCaseLayout(layout: VisualLayout, summary?: { problem: s
     cover.attr({loading:'eager',fetchpriority:'high',decoding:'async'});
   }
   $('main').has('.case-intro').first().addClass('case-page');
+  if ($('main').length) $('main').first().attr({ id: 'main-content', tabindex: '-1' });
   $('.case-overview').each((_index,element)=>{
     const section=$(element);
     const heading = section.children('.case-summary-heading');
@@ -102,6 +103,14 @@ export function editorialCaseLayout(layout: VisualLayout, summary?: { problem: s
     else if(intro.length&&!section.find(intro).length)intro.after(section);
     else if(visual.length&&!section.find(visual).length)visual.before(section);
   });
+  if ($('.case-overview').length) {
+    $('.case-narrative, .study-case-blocks').each((_index, container) => {
+      const firstHeading = $(container).children('h2, h3').first();
+      if (firstHeading.length && /^(project\s*overview|overview)$/i.test(firstHeading.text().trim()) && firstHeading.next().length) {
+        firstHeading.remove();
+      }
+    });
+  }
   if(summary?.slug)applyAppActions($,summary);
   $('[data-cms-motion-slot]').remove();
   if(summary?.slug&&caseMotion({...summary,slug:summary.slug}))$('.case-overview').first().after('<div data-cms-motion-slot class="case-motion-slot"></div>');

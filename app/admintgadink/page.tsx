@@ -12,7 +12,9 @@ export const metadata: Metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <div
+    <main
+      id="main-content"
+      tabIndex={-1}
       style={{
         minHeight: '100vh',
         display: 'flex',
@@ -23,6 +25,6 @@ export default function AdminLoginPage() {
       }}
     >
       <AdminLoginForm />
-    </div>
+    </main>
   );
 }

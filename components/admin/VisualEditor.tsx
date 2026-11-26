@@ -77,7 +77,6 @@ export function VisualEditor({target}:{target:string}){
           parsed.querySelectorAll('script,noscript,style,link,.skip-link').forEach(el=>el.remove());
           const root=target==='home'?parsed.body:parsed.querySelector('main');
           if(!root)throw Error('Konten halaman tidak ditemukan.');
-          if(target!=='home')root.querySelector('a.text-link')?.remove();
           html=target==='home'?root.innerHTML:`<div class="showcase"><main class="case-page section-shell">${root.innerHTML}</main></div>`;
         }
         const worksResponse=target==='home'?await fetch('/api/admin/works-preview',{signal:controller.signal,cache:'no-store'}):null;

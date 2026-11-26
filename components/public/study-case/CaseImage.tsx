@@ -6,7 +6,7 @@ export function CaseImage({src, sizes, fill, priority, width, height, className,
   const layout=fill?'absolute inset-0 h-full w-full':'';
   // CMS files already have responsive derivatives on the authenticated media route.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img {...workThumbnail(src,sizes)} alt={alt} width={width} height={height}
+  return <img {...workThumbnail(src,sizes)} alt={alt} width={width ?? (fill ? 1200 : undefined)} height={height ?? (fill ? 900 : undefined)}
     className={[layout,className].filter(Boolean).join(' ')} decoding="async"
     loading={priority?'eager':'lazy'} fetchPriority={priority?'high':undefined}/>;
 }

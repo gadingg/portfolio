@@ -8,7 +8,13 @@ import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'R. Gading Utama · Creative Marketer & Problem Solver',
-  description: 'Campaign, visual, dan web-app oleh R. Gading Utama. Creative Marketing · Design · Digital Solutions.',
+  description: 'Digital portfolio of R. Gading Utama — creative marketing, visual design, and digital solutions.',
+  icons: {
+    icon: [
+      { url: '/assets/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+  },
   metadataBase: new URL(siteURL()),
   openGraph: {
     title: 'R. Gading Utama · Digital Portfolio',
@@ -25,7 +31,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth" suppressHydrationWarning>
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
       </head>
       <body className="relative bg-[#060706] text-[#f3f0e8] font-sans antialiased selection:bg-[#f3f0e8] selection:text-[#060706]">
@@ -33,10 +39,7 @@ export default function RootLayout({
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
-
-          <div id="main-content">
-            {children}
-          </div>
+          {children}
         </ThemeProvider>
         <Script src="/assets/js/engagement.js" strategy="afterInteractive" />
       </body>

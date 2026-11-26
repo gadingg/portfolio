@@ -10,7 +10,7 @@ export function MetricsBlock({ content }: { content: MetricsBlockContent }) {
         {content.items.map((item, idx) => (
           <div
             key={idx}
-            className={`flex flex-col ${idx > 0 ? 'pt-4 sm:pt-0 sm:pl-6' : ''}`}
+            className="flex flex-col"
           >
             <span className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[-0.04em] text-[var(--accent)] leading-none">
               {item.value}
