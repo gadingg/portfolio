@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { CaseAppActions } from '@/components/public/study-case/CaseAppActions';
 import {CaseMotion} from '@/components/public/study-case/CaseMotion';
 import {caseMotion} from '@/lib/case-motion';
@@ -19,7 +20,7 @@ import { StudyCaseRenderer } from '@/components/public/study-case/StudyCaseRende
 import { NextProjectNav } from '@/components/public/study-case/NextProjectNav';
 import { AuraFooter } from '@/components/public/study-case/AuraFooter';
 import { ProjectArtwork } from '@/components/public/study-case/ProjectArtwork';
-import { projectPresentations, useBriefArtwork } from '@/lib/project-presentation';
+import { projectPresentations, shouldUseBriefArtwork } from '@/lib/project-presentation';
 
 export const revalidate = 60;
 export const maxDuration = 15;
@@ -67,7 +68,7 @@ export async function generateMetadata({
     openGraph: {
       title: `${project.title} · Case Study`,
       description: project.description,
-      images: !project.cover_image_url||useBriefArtwork(project) ? (project.slug === 'listinghub' ? [{ url: '/assets/work/listing-hub.jpg', alt: project.title }] : []) : [
+      images: !project.cover_image_url||shouldUseBriefArtwork(project) ? (project.slug === 'listinghub' ? [{ url: '/assets/work/listing-hub.jpg', alt: project.title }] : []) : [
         {
           url: project.cover_image_url,
           width: 1200,
@@ -132,12 +133,12 @@ export default async function StudyCasePage({
 
       <main id="main-content" tabIndex={-1} className="case-page">
         <article className="section-shell">
-          <a
+          <Link
             href="/#work"
             className="text-link case-back"
           >
             <ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio
-          </a>
+          </Link>
 
           <header className="case-intro">
             <div>

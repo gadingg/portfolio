@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { editorialCaseLayout } from '@/lib/case-layout';
+import { paletteCSS } from '@/lib/public-palette';
 import { load } from 'cheerio';
 import { cmsAccess, cmsError } from '@/lib/cms-http';
 import { getSiteDocument, renderHomepage } from '@/lib/db/site';
@@ -23,11 +24,11 @@ export async function GET(request:NextRequest){
       const [doc,works]=await Promise.all([getSiteDocument(),getWorksDocument()]);
       const rendered=await renderHomepage(doc.draft,works.draft.items.filter(item=>item.published&&item.caseStudy).flatMap(item=>[item.caseStudy!.slug,...(item.aliases||[])]),works.draft.items);
       const layout=doc.draft.layout?cleanVisualLayout({html:load(rendered)('body').html()||'',css:doc.draft.layout.css}):undefined;
-      return NextResponse.json({publishSummary:summarizeSite(doc.draft,doc.published),publicationSections:sitePublicationSummary(doc.draft,doc.published),unpublished:JSON.stringify(doc.draft)!==JSON.stringify(doc.published),revision:doc.revision,layout,seedHtml:layout?undefined:rendered,title:'Homepage',seedUrl:'/api/admin/preview/site',previewUrl:'/api/admin/preview/site'}, {headers:{'Cache-Control':'no-store'}});
+      return NextResponse.json({publishSummary:summarizeSite(doc.draft,doc.published),publicationSections:sitePublicationSummary(doc.draft,doc.published),unpublished:JSON.stringify(doc.draft)!==JSON.stringify(doc.published),revision:doc.revision,paletteCss:paletteCSS(doc.draft.palette),layout,seedHtml:layout?undefined:rendered,title:'Homepage',seedUrl:'/api/admin/preview/site',previewUrl:'/api/admin/preview/site'}, {headers:{'Cache-Control':'no-store'}});
     }
-    const doc=await getWorksDocument(),item=doc.draft.items.find(item=>item.id===target);
+    const [doc,paletteCss]=await Promise.all([getWorksDocument(),getSiteDocument().then(site=>paletteCSS(site.draft.palette)).catch(()=>'')]),item=doc.draft.items.find(item=>item.id===target);
     if(!item?.caseStudy)return NextResponse.json({error:'Studi kasus tidak ditemukan.'},{status:404});
-    return NextResponse.json({publishSummary:{...summarizeWorks([item],doc.published.items.filter(value=>value.id===target)),scope:'Berlaku hanya untuk studi kasus ini.'},publicationCopy:workPublicationCopy(item,doc.published.items.find(value=>value.id===target)),unpublished:JSON.stringify(item)!==JSON.stringify(doc.published.items.find(value=>value.id===target)),revision:doc.revision,layout:item.caseStudy.layout?editorialCaseLayout(cleanVisualLayout(item.caseStudy.layout),item.caseStudy):undefined,title:item.title,seedUrl:`/admintgadink/preview/${target}`,previewUrl:`/admintgadink/preview/${target}`},{headers:{'Cache-Control':'no-store'}});
+    return NextResponse.json({publishSummary:{...summarizeWorks([item],doc.published.items.filter(value=>value.id===target)),scope:'Berlaku hanya untuk studi kasus ini.'},publicationCopy:workPublicationCopy(item,doc.published.items.find(value=>value.id===target)),unpublished:JSON.stringify(item)!==JSON.stringify(doc.published.items.find(value=>value.id===target)),revision:doc.revision,paletteCss,layout:item.caseStudy.layout?editorialCaseLayout(cleanVisualLayout(item.caseStudy.layout),item.caseStudy):undefined,title:item.title,seedUrl:`/admintgadink/preview/${target}`,previewUrl:`/admintgadink/preview/${target}`},{headers:{'Cache-Control':'no-store'}});
   }catch(error){return cmsError(error);}
 }
 export async function PUT(request:NextRequest){

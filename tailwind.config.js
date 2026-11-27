@@ -10,14 +10,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        bg: '#060706',
-        panel: '#10110f',
-        'panel-2': '#151713',
+        bg: '#0c0e10',
+        panel: '#171a1d',
+        'panel-2': '#171a1d',
         cream: '#f3f0e8',
-        orange: '#ff5a1f',
+        accent: '#5ab2f7',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Manrope', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
       },
     },
   },

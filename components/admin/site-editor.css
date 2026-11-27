@@ -6,7 +6,7 @@
 .site-editor-nav{padding-bottom:12px;border-bottom:1px solid var(--border)}
 .site-editor-nav .wm-button,.site-subnav .wm-button{min-height:44px}
 .site-editor-nav [aria-pressed="true"],.site-subnav [aria-pressed="true"],.site-device-controls [aria-pressed="true"]{
-  border-color:var(--accent,#5ab2f7);background:var(--surface);color:var(--ink)
+  border-color:var(--amber,#d9a64b);background:var(--surface);color:var(--ink)
 }
 .site-advanced{margin-inline-start:auto}
 .site-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,320px);align-items:start;gap:16px;min-width:0}
@@ -30,7 +30,7 @@
 .site-editor-fields :is(input,textarea,select){max-width:100%}
 .site-empty-panel{margin:0;color:var(--muted);line-height:1.5}
 .site-field-selected label{color:var(--ink)}
-.site-field-selected :is(input,textarea){border-color:var(--accent,#5ab2f7)}
+.site-field-selected :is(input,textarea){border-color:var(--amber,#d9a64b)}
 .site-cv-preview{max-height:calc(100dvh - 200px);overflow:auto}
 .site-cv-preview .cv-page{margin:12px auto;padding:clamp(18px,3vw,48px);width:calc(100% - 24px)}
 .site-cv-preview .cv-header,.site-cv-preview .cv-entry{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}

@@ -9,7 +9,7 @@ import {
 import { getPublicGalleryItems } from './gallery';
 import {
   projectPresentations,
-  useBriefArtwork,
+  shouldUseBriefArtwork,
 } from '@/lib/project-presentation';
 import { WorksSchema, publicWork, setWorkKind, type WorkItem } from '@/lib/works';
 import { readCMS, readPublishedCMS, writeCMS, CMSConflict } from './cms';
@@ -43,7 +43,7 @@ async function initialItems(): Promise<WorkItem[]> {
       kind: 'webapp',
       title: brief?.title || project.title,
       description: brief?.intro || project.description,
-      image: useBriefArtwork(project) ? '' : project.cover_image_url,
+      image: shouldUseBriefArtwork(project) ? '' : project.cover_image_url,
       imageAlt: project.cover_image_alt || project.title,
       url: `/work/${project.slug}`,
       published: true,

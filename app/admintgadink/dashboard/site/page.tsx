@@ -3,7 +3,8 @@ import { getSiteDocument } from '@/lib/db/site';
 import { verifyAdminSession } from '@/lib/auth/session';
 import { redirect } from 'next/navigation';
 export const dynamic='force-dynamic';
-export default async function Page(){
+export default async function Page({searchParams}:{searchParams?:Promise<{area?:string}>}){
   if (!(await verifyAdminSession())) redirect('/admintgadink');
-  return <SiteManager initial={await getSiteDocument()} />;
+  const [initial,params] = await Promise.all([getSiteDocument(), searchParams]);
+  return <SiteManager initial={initial} initialArea={params?.area} />;
 }

@@ -72,10 +72,10 @@ export function AdminLoginForm() {
 
         <button type="submit" className="button button--primary admin-login-submit" disabled={loading}>
           {loading && <LoaderCircle className="admin-login-spinner" size={20} aria-hidden="true"/>}
-          <span>{loading ? 'SEDANG MASUK...' : 'MASUK'}</span>
+          <span>{loading ? 'Sedang masuk…' : 'Masuk'}</span>
         </button>
         <p className="admin-sr-only" role="status" aria-live="polite">
-          {loading ? 'Sedang memproses masuk...' : ''}
+          {loading ? 'Sedang memproses masuk…' : ''}
         </p>
       </form>
     </section>

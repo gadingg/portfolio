@@ -39,8 +39,7 @@ import { summarizeWorks } from '@/lib/publish-summary';
 import './works-manager.css';
 import { PublicationBar } from './PublicationBar';
 import { draftSaveMessage, sameDraftContent } from '@/lib/draft-backup';
-import { useManualSave as useAutoDraft } from './useManualSave';
-import { DraftRecovery } from './DraftRecovery';
+import { useManualSave } from './useManualSave';
 import { workThumbnail } from '@/lib/work-images';
 import { AdminSkeleton } from './AdminSkeleton';
 import {useAdminToast, useToastMessage} from './AdminToasts';
@@ -93,9 +92,8 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
     unpublished = !sameDraftContent(JSON.stringify(items), JSON.stringify(published));
   const itemsRef = useRef(items);
   itemsRef.current = items;
-  const autosave = useAutoDraft({ storageKey: 'portfolio:draft:works:v1', value: JSON.stringify(items), baseline: JSON.stringify(saved), revision,
-    enabled: false, error, busy, blocked: busy, saving: operation === 'save', save: () => save('publish'),
-    restore: value => { const items = JSON.parse(value); if (!Array.isArray(items) || items.some(item => !item || typeof item.id !== 'string' || typeof item.title !== 'string' || !workKinds.includes(item.kind))) throw Error('Cadangan tidak valid.'); setItems(items); } });
+  const autosave = useManualSave({ value: JSON.stringify(items), baseline: JSON.stringify(saved), revision,
+    error, busy, saving: operation === 'save', save: () => save('publish') });
   function adopt(data: any, snapshot?: string, workId?: string) {
     const submitted: WorkItem[] = snapshot ? JSON.parse(snapshot) : [];
     setItems(current => {
@@ -330,7 +328,6 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
     }
     previewDialog.current?.showModal();
   }
-  if (autosave.recovery && !autosave.canRestore) return <DraftRecovery backup={autosave.recovery} onUseServer={autosave.useServerVersion} onRestore={autosave.canRestore ? autosave.restoreRecovery : undefined} />;
   const selectedUnpublished = item ? !sameDraftContent(JSON.stringify(item), JSON.stringify(published.find(value => value.id === item.id) || null)) : unpublished;
   const selectedDirty = item ? !sameDraftContent(JSON.stringify(item), JSON.stringify(saved.find(value => value.id === item.id) || null)) : dirty;
   const editingLocked = busy && operation !== 'save';
@@ -351,7 +348,6 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
     }}>
       {confirmation}
       {publicationReview}
-      {autosave.recovery && autosave.canRestore && <DraftRecovery backup={autosave.recovery} onUseServer={autosave.useServerVersion} onRestore={autosave.canRestore ? autosave.restoreRecovery : undefined} />}
       <div className="wm-heading">
         <div>
           {editing && (
@@ -380,6 +376,8 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
       </div>
       {revision!==null&&!showTrash&&!item&&(dirty||unpublished)&&<section id="collection-changes" className="collection-change-panel" aria-labelledby="collection-review-title"><h2 id="collection-review-title">Draft koleksi</h2><button type="button" className="wm-button" disabled={busy||!autosave.online} onClick={()=>{void save('publish');}}>Tinjau sebelum terbit</button>{!autosave.online&&<p role="status">Tidak ada koneksi.</p>}</section>}
       {revision !== null && item && <PublicationBar dirty={selectedDirty} unpublished={selectedUnpublished} busy={busy} publishing={operation === 'publish'}
+        savingDraft={operation === 'save'}
+        onSaveDraft={item.published || publicItem ? () => { void save('save'); } : undefined}
         publishLabel={item.published ? 'Simpan & terbitkan' : publicItem ? 'Simpan & sembunyikan' : 'Simpan tanpa tayang'}
         visibility={{checked:item.published,onChange:checked=>update(item.id,{published:checked})}}
         offline={!autosave.online} failed={autosave.failed} onPublish={()=>{void save('publish');}}/>}

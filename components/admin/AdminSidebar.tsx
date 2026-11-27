@@ -48,12 +48,13 @@ export function AdminSidebar() {
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
       else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
     };
+    const button = menuButton.current;
     document.addEventListener('keydown', keepFocus);
     return () => {
       document.body.style.overflow = oldOverflow;
       if (main) main.inert = false;
       document.removeEventListener('keydown', keepFocus);
-      menuButton.current?.focus();
+      button?.focus();
     };
   }, [isOpen, isMobile]);
 
@@ -95,7 +96,6 @@ export function AdminSidebar() {
         inert={isMobile && !isOpen}
       >
       <div>
-        {/* Brand */}
         <div style={{ paddingBottom: '28px', borderBottom: '1px solid var(--border)', marginBottom: '28px' }}>
           <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.2em', color: 'var(--amber)' }}>
             GADING ADMIN
@@ -103,10 +103,9 @@ export function AdminSidebar() {
 
         </div>
 
-        {/* Navigation */}
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
           {navItems.map((item) => {
-            const isActive = pathname === item.href.split('?')[0] && (item.href.includes('?area=home') ? search.get('area')==='home' : item.href.endsWith('/site') ? true : true);
+            const isActive = pathname === item.href;
             const Icon = item.icon;
             return (
               <AdminLink

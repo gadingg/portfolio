@@ -56,10 +56,11 @@ function MotionPlayer({motion}:{motion:CaseMotionConfig}){
       </button>
     </header>
     <div className={`case-motion-frame${motion.mobileVideo?' case-motion-frame--mobile':''}`}>
-      {motion.poster&&<picture className="case-motion-poster" aria-hidden="true">{motion.mobilePoster&&<source media="(max-width:640px)" srcSet={motion.mobilePoster}/>}<img src={motion.poster} alt="" loading="lazy"/></picture>}
+      {motion.poster&&<picture className="case-motion-poster">{motion.mobilePoster&&<source media="(max-width:640px)" srcSet={motion.mobilePoster}/>}<img src={motion.poster} alt="" aria-hidden="true" loading="lazy"/></picture>}
       <video ref={video} muted loop playsInline preload="none" style={{opacity:failed?0:1}} aria-label={motion.title||'Project walkthrough'} onTimeUpdate={paletteProgress?event=>setStep(Math.min(3,Math.floor(event.currentTarget.currentTime/3))):undefined} onLoadedMetadata={()=>setStep(0)} onPlaying={()=>{setFailed(false);setPaused(false);}} onPause={()=>setPaused(true)} onError={()=>setFailed(true)}/>
       {paletteProgress&&<div className="case-motion-progress" aria-hidden="true">{[0,1,2,3].map(index=><span key={index} className={index<=step?'is-active':undefined}/>)}</div>}
     </div>
+    {failed&&<p className="case-loading-status" role="status" style={{marginTop:12,marginBottom:0}}>Video preview is unavailable right now; showing static frame instead.</p>}
   </section>;
 }
 export function CaseMotion({motion,portal=false}:{motion:CaseMotionConfig|null;portal?:boolean}){

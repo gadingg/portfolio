@@ -8,9 +8,9 @@ export default function NotFound() {
     <div className="showcase" id="case-top">
       <StudyCaseHeader />
       <main id="main-content" tabIndex={-1} className="section-shell collection-page not-found-page">
-        <a className="text-link case-back" href="/#work">
+        <Link className="text-link case-back" href="/#work">
           <ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio
-        </a>
+        </Link>
         <p className="work-category" style={{ color: 'var(--accent)', marginBottom: '12px' }}>
           404 · Not found
         </p>

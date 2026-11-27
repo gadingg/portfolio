@@ -9,8 +9,7 @@ import { useConfirm } from './ConfirmDialog';
 import './works-manager.css';
 import { PublicationBar } from './PublicationBar';
 import { draftSaveMessage } from '@/lib/draft-backup';
-import { useManualSave as useAutoDraft } from './useManualSave';
-import { DraftRecovery } from './DraftRecovery';
+import { useManualSave } from './useManualSave';
 import { AdminSkeleton } from './AdminSkeleton';
 import {useAdminToast, useToastMessage} from './AdminToasts';
 import {AdminLink} from './AdminLink';
@@ -21,7 +20,7 @@ import './site-editor.css';
 type InitialSite = {draft: SiteContent; published: SiteContent; revision: number};
 const cvPanels={pdf:'PDF',profile:'Profil',experience:'Pengalaman',education:'Pendidikan'} as const;
 type CVPanel=keyof typeof cvPanels;
-export function SiteManager({initial}: {initial?: InitialSite} = {}) {
+export function SiteManager({initial, initialArea}: {initial?: InitialSite; initialArea?: string} = {}) {
   const notify = useAdminToast();
   const {ask,confirmation}=useConfirm();
   const [content, setContent] = useState<SiteContent | null>(initial?.draft || null),
@@ -31,7 +30,7 @@ export function SiteManager({initial}: {initial?: InitialSite} = {}) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [notice, setNotice] = useState('');
-  const [area,setArea]=useState<'website'|'cv'|'settings'>('website');
+  const [area,setArea]=useState<'website'|'cv'|'settings'>(initialArea==='cv'||initialArea==='settings'?initialArea:'website');
   const [section,setSection]=useState<WebsiteSection|''>('');
   const [selectedField,setSelectedField]=useState('');
   const [cvPanel,setCVPanel]=useState<CVPanel>('pdf');
@@ -48,9 +47,8 @@ export function SiteManager({initial}: {initial?: InitialSite} = {}) {
   const revisionRef = useRef(revision);
   const contentRef = useRef(content);
   revisionRef.current = revision; contentRef.current = content;
-  const autosave = useAutoDraft({ storageKey: 'portfolio:draft:site:v1', value: JSON.stringify(content), baseline: saved, revision,
-    enabled: false, error, busy, blocked: busy, saving: operation === 'save', save: () => save('publish'),
-    restore: value => { const content = JSON.parse(value); if (!content?.values || !content?.cv || !Array.isArray(content.cv.experience) || !Array.isArray(content.cv.education)) throw Error('Cadangan tidak valid.'); setContent(content); } });
+  const autosave = useManualSave({ value: JSON.stringify(content), baseline: saved, revision,
+    error, busy, saving: operation === 'save', save: () => save('publish') });
   function adopt(data: any, snapshot?: string) {
     setContent(current => snapshot && JSON.stringify(current) !== snapshot ? current : data.draft);
     setSaved(JSON.stringify(data.draft));
@@ -152,13 +150,12 @@ export function SiteManager({initial}: {initial?: InitialSite} = {}) {
               ));
   }
 
-  if(autosave.recovery&&!autosave.canRestore)return <DraftRecovery backup={autosave.recovery} onUseServer={autosave.useServerVersion}/>;
   return <div className="works-manager cms-manager site-editor">
     {confirmation}
-    {autosave.recovery&&autosave.canRestore&&<DraftRecovery backup={autosave.recovery} onUseServer={autosave.useServerVersion} onRestore={autosave.restoreRecovery}/>}
     <header className="site-editor-header">
       <h1>Konten Website &amp; CV</h1>
       {content&&<PublicationBar dirty={dirty} unpublished={saved!==published} busy={busy} publishing={operation==='publish'}
+        savingDraft={operation==='save'} onSaveDraft={()=>{void save('save');}}
         publishLabel="Terbitkan" offline={!autosave.online} failed={autosave.failed} onPublish={()=>{void save('publish');}}/>}
     </header>
     <nav className="site-editor-nav" aria-label="Ruang editor">

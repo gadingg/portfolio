@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { createAdminClient } from './supabase/admin';
 
 export const aiModelSchema = z.string().trim().regex(/^gemini-[a-z0-9.-]{1,70}$/, 'Isi ID model Gemini yang valid.');
-export const defaultAIModel = 'gemini-3.8-flash';
+export const defaultAIModel = 'gemini-flash-latest';
 const path = 'settings/gemini.json';
 export const aiSettingsBucket = 'portfolio-ai-settings';
 const storedSchema = z.object({ version: z.literal(1), model: aiModelSchema, secret: z.string().max(3000).nullable(), updatedAt: z.string() });

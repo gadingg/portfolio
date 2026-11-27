@@ -1,14 +1,17 @@
 import { siteURL } from '@/lib/site-url';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import '../public/assets/css/showcase.css';
 import '../public/assets/css/visual-content.css';
-import { ThemeProvider } from '@/context/ThemeContext';
 import Script from 'next/script';
+
+export const viewport: Viewport = {
+  themeColor: '#0c0e10',
+};
 
 export const metadata: Metadata = {
   title: 'R. Gading Utama · Creative Marketer & Problem Solver',
-  description: 'Digital portfolio of R. Gading Utama — creative marketing, visual design, and digital solutions.',
+  description: 'Digital portfolio of R. Gading Utama: creative marketing, visual design, and digital solutions.',
   icons: {
     icon: [
       { url: '/assets/icon.svg', type: 'image/svg+xml' },
@@ -34,13 +37,11 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <head>
       </head>
-      <body className="relative bg-[#060706] text-[#f3f0e8] font-sans antialiased selection:bg-[#f3f0e8] selection:text-[#060706]">
-        <ThemeProvider>
-          <a className="skip-link" href="#main-content">
-            Skip to content
-          </a>
-          {children}
-        </ThemeProvider>
+      <body className="relative bg-[#0c0e10] text-[#f3f0e8] font-sans antialiased selection:bg-[#f3f0e8] selection:text-[#0c0e10]">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        {children}
         <Script src="/assets/js/engagement.js" strategy="afterInteractive" />
       </body>
     </html>

@@ -17,7 +17,7 @@ export function CVContent({site,preview=false,embedded=false}:{site:SiteContent;
           <div className="cv-contact">
             {cv.phone && <a href={`tel:${cv.phone.replace(/[^+\d]/g,'')}`}>{cv.phone}</a>}
             {cv.email && <a href={`mailto:${cv.email}`}>{cv.email}</a>}
-            {cv.website && <a href={cv.website} target="_blank" rel="noreferrer">{cv.website.replace(/^https?:\/\//,'')}</a>}
+            {cv.website && <a href={cv.website} target="_blank" rel="noopener noreferrer">{cv.website.replace(/^https?:\/\//,'')}</a>}
             {cv.location && <span>{cv.location}</span>}
           </div>
         </div>
@@ -59,8 +59,8 @@ export function CVContent({site,preview=false,embedded=false}:{site:SiteContent;
 
       {(values.whatsapp || values.instagram) && (
         <footer className="cv-footer">
-          {values.whatsapp && <a href={values.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>}
-          {values.instagram && <a href={values.instagram} target="_blank" rel="noreferrer">{values.instagramLabel || 'Instagram'}</a>}
+          {values.whatsapp && <a href={values.whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+          {values.instagram && <a href={values.instagram} target="_blank" rel="noopener noreferrer">{values.instagramLabel || 'Instagram'}</a>}
         </footer>
       )}
     </article>

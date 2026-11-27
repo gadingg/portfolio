@@ -1,5 +1,5 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {Monitor, Smartphone} from 'lucide-react';
 import {siteFields, type SiteContent} from '@/lib/site';
 import {websiteSections, websiteSectionForField, type WebsiteSection} from '@/lib/site-editor';
@@ -58,7 +58,7 @@ export function SiteLivePreview({content, selected, onSelect}:{
     return()=>{clearTimeout(timer);controller.abort();};
   },[content,retry]);
 
-  function markSelection(section:WebsiteSection|'',move=false){
+  const markSelection = useCallback((section:WebsiteSection|'',move=false)=>{
     const document=frame.current?.contentDocument;
     if(!document)return;
     document.querySelectorAll('[data-site-edit-selected]').forEach(element=>element.removeAttribute('data-site-edit-selected'));
@@ -67,8 +67,8 @@ export function SiteLivePreview({content, selected, onSelect}:{
     const target=entry&&document.querySelector(entry.selector);
     target?.setAttribute('data-site-edit-selected','');
     if(move&&target)bringIntoView(target);
-  }
-  useEffect(()=>{markSelection(selected);},[selected]);
+  },[]);
+  useEffect(()=>{markSelection(selected);},[selected,markSelection]);
 
   function installPreview(){
     const document=frame.current?.contentDocument;

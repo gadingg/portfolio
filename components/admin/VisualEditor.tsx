@@ -3,7 +3,7 @@ import type { workPublicationCopy } from '@/lib/admin-copy';
 import { homepageWorks } from '@/lib/homepage-works';
 import { publicationState } from '@/lib/publication-state';
 import { draftSaveMessage } from '@/lib/draft-backup';
-import { useManualSave as useAutoDraft } from './useManualSave';
+import { useManualSave } from './useManualSave';
 
 import { AdminSkeleton } from './AdminSkeleton';
 import {useAdminToast} from './AdminToasts';
@@ -22,7 +22,7 @@ import type { PublishSummary } from '@/lib/publish-summary';
 import 'grapesjs/dist/css/grapes.min.css';
 import './visual-editor.css';
 
-type PageData={publishSummary?:PublishSummary;publicationCopy?:ReturnType<typeof workPublicationCopy>;unpublished?:boolean;publicationSections?:string[];revision:number;layout?:{html:string;css:string};seedHtml?:string;title:string;seedUrl:string;previewUrl:string};
+type PageData={publishSummary?:PublishSummary;publicationCopy?:ReturnType<typeof workPublicationCopy>;unpublished?:boolean;publicationSections?:string[];revision:number;paletteCss?:string;layout?:{html:string;css:string};seedHtml?:string;title:string;seedUrl:string;previewUrl:string};
 export function VisualEditor({target}:{target:string}){
   const router=useRouter();
   const notify = useAdminToast();
@@ -38,10 +38,7 @@ export function VisualEditor({target}:{target:string}){
   const [tab,setTab]=useState('sections'),[title,setTitle]=useState('Editor konten'),[status,setStatus]=useState('Memuat halaman…'),[error,setError]=useState(''),[ready,setReady]=useState(false),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[device,setDevice]=useState('Desktop'),[preview,setPreview]=useState(false),[panelOpen,setPanelOpen]=useState(false);
   const [selection,setSelection]=useState<SelectionData|null>(null),[sections,setSections]=useState<Component[]>([]),[activeSection,setActiveSection]=useState<Component|null>(null),[action,setAction]=useState('');
   const [layoutValue,setLayoutValue]=useState(''),[savedLayout,setSavedLayout]=useState(''),[visualRevision,setVisualRevision]=useState<number|null>(null);
-  const autosave=useAutoDraft({storageKey:`portfolio:draft:visual:${target}:v1`,value:layoutValue,baseline:savedLayout,revision:visualRevision,
-    enabled:ready,error,busy,blocked:busy||uploading,saving:busy&&action==='save',save:()=>save('publish'),
-    restore:value=>{const layout=JSON.parse(value),ed=editor.current;if(!ed||typeof layout?.html!=='string'||typeof layout?.css!=='string')throw Error('Cadangan tidak valid.');ed.setComponents(layout.html);ed.setStyle(layout.css);selectedRef.current=null;ed.select();sync(ed);setLayoutValue(JSON.stringify({html:ed.getHtml(),css:ed.getCss()||''}));setDirty(true);}
-  });
+  const autosave=useManualSave({value:layoutValue,baseline:savedLayout,revision:visualRevision,error,busy,saving:busy&&action==='save',save:()=>save('publish')});
   function sync(ed:Editor){
     setCanUndo(ed.UndoManager.hasUndo());setCanRedo(ed.UndoManager.hasRedo());
     setSections(pageSections(ed));
@@ -137,7 +134,7 @@ export function VisualEditor({target}:{target:string}){
           ed.getWrapper()?.findType('works-feed').forEach(component=>component.getView()?.render());
           ed.UndoManager.clear();ed.clearDirtyCount();baseline.current={html:ed.getHtml(),css:ed.getCss()||''};setSavedLayout(JSON.stringify(baseline.current));setLayoutValue(JSON.stringify(baseline.current));setDirty(false);setStatus(data.unpublished?'Draft tersimpan · belum tayang':'Semua perubahan tersimpan');setReady(true);
           doc.addEventListener('click',event=>{if((event.target as Element)?.closest('a'))event.preventDefault();});
-          const style=doc.createElement('style');style.textContent='html{scroll-behavior:auto!important}body{background:#060706;color:#f3f0e8}.reveal{opacity:1!important;transform:none!important}[data-works-list]:empty{min-height:120px}';doc.head.appendChild(style);
+          const style=doc.createElement('style');style.textContent=`html{scroll-behavior:auto!important}body{background:#0c0e10;color:#f3f0e8}.reveal{opacity:1!important;transform:none!important}[data-works-list]:empty{min-height:120px}\n${data.paletteCss||''}`;doc.head.appendChild(style);
           if(target==='home'){doc.body.dataset.cmsPreview='true';const script=doc.createElement('script');script.src='/assets/js/works.js';doc.body.appendChild(script);}
           sync(ed);
         });
@@ -201,27 +198,27 @@ export function VisualEditor({target}:{target:string}){
   return <div className={`visual-editor ${preview?'visual-preview':''} ${panelOpen?'visual-panel-open':''}`}>
     {confirmation}
     {publicationReview}
-    <header className="visual-toolbar" inert={!!autosave.recovery && !autosave.canRestore}>
+    <header className="visual-toolbar">
       <AdminLink href={target==='home'?'/admintgadink/dashboard/site?area=home':'/admintgadink/dashboard/works'} onClick={leave} className="visual-icon visual-back" aria-label="Kembali ke admin"><ArrowLeft size={20}/><span>Admin</span></AdminLink>
       <div className="visual-title"><h1>{title}</h1>{ready&&(uploading||busy||!autosave.online||autosave.failed||(!dirty&&unpublished))&&<span role="status">{uploading?'Mengunggah…':busy?'Menyimpan…':!autosave.online?'Tidak ada koneksi':autosave.failed?'Gagal menyimpan':'Draft belum terbit'}</span>}</div>
-      <button className="visual-tools-toggle" aria-label="Alat editor" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Alat</button>
+      <button type="button" className="visual-tools-toggle" aria-label="Alat editor" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Alat</button>
       <div className={`visual-tools-content ${toolsOpen?'is-open':''}`}>
-      <div className="visual-history"><button aria-label="Urungkan" disabled={!ready||busy||uploading||!canUndo} onClick={()=>editor.current?.UndoManager.undo()}><Undo2 size={18}/></button><button aria-label="Ulangi" disabled={!ready||busy||uploading||!canRedo} onClick={()=>editor.current?.UndoManager.redo()}><Redo2 size={18}/></button></div>
-      <div className="visual-devices" aria-label="Ukuran kanvas"><button aria-label="Desktop" aria-pressed={device==='Desktop'} disabled={!ready} onClick={()=>setViewport('Desktop')}><Monitor size={18}/></button><button aria-label="Mobile" aria-pressed={device==='Mobile'} disabled={!ready} onClick={()=>setViewport('Mobile')}><Smartphone size={18}/></button></div>
+      <div className="visual-history"><button type="button" aria-label="Urungkan" disabled={!ready||busy||uploading||!canUndo} onClick={()=>editor.current?.UndoManager.undo()}><Undo2 size={18}/></button><button type="button" aria-label="Ulangi" disabled={!ready||busy||uploading||!canRedo} onClick={()=>editor.current?.UndoManager.redo()}><Redo2 size={18}/></button></div>
+      <div className="visual-devices" aria-label="Ukuran kanvas"><button type="button" aria-label="Desktop" aria-pressed={device==='Desktop'} disabled={!ready} onClick={()=>setViewport('Desktop')}><Monitor size={18}/></button><button type="button" aria-label="Mobile" aria-pressed={device==='Mobile'} disabled={!ready} onClick={()=>setViewport('Mobile')}><Smartphone size={18}/></button></div>
 </div>
-      <button className="visual-panel-toggle" aria-label="Panel editor" aria-expanded={panelOpen} onClick={()=>setPanelOpen(!panelOpen)} disabled={preview}><SlidersHorizontal size={18}/><span>Panel</span></button>
-      <button aria-label={preview?'Kembali edit':'Preview halaman'} title={preview?'Kembali edit':'Preview halaman'} aria-pressed={preview} onClick={()=>{const ed=editor.current;if(preview)ed?.stopCommand('preview');else ed?.runCommand('preview');setPreview(!preview);}} disabled={!ready||busy}><Eye size={18}/></button>
+      <button type="button" className="visual-panel-toggle" aria-label="Panel editor" aria-expanded={panelOpen} onClick={()=>setPanelOpen(!panelOpen)} disabled={preview}><SlidersHorizontal size={18}/><span>Panel</span></button>
+      <button type="button" aria-label={preview?'Kembali edit':'Preview halaman'} title={preview?'Kembali edit':'Preview halaman'} aria-pressed={preview} onClick={()=>{const ed=editor.current;if(preview)ed?.stopCommand('preview');else ed?.runCommand('preview');setPreview(!preview);}} disabled={!ready||busy}><Eye size={18}/></button>
 
-      {(dirty||unpublished||autosave.failed||(busy&&action==='publish'))&&<button className="visual-publish" aria-label={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} aria-busy={busy&&action==='publish'} disabled={!ready||!autosave.online||!publicationState(dirty,unpublished,busy||uploading).canPublish} onClick={()=>save('publish')}><AdminActionLabel pending={busy&&action==='publish'} idle={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} busy={publicationCopy?.busyLabel||'Menerbitkan…'}/></button>}
+      {(dirty||unpublished||autosave.failed||(busy&&action==='publish'))&&<button type="button" className="visual-publish" aria-label={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} aria-busy={busy&&action==='publish'} disabled={!ready||!autosave.online||!publicationState(dirty,unpublished,busy||uploading).canPublish} onClick={()=>save('publish')}><AdminActionLabel pending={busy&&action==='publish'} idle={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} busy={publicationCopy?.busyLabel||'Menerbitkan…'}/></button>}
     </header>
     {target==='home'&&ready&&hasUnpublishedPortfolio&&<div className="visual-draft-context"><AdminLink href="/admintgadink/dashboard/works">Cek draft portofolio</AdminLink></div>}
-    {error&&<div role="alert" className="visual-error">{error}{!ready?<button onClick={()=>window.location.reload()}>Coba lagi</button>:<button onClick={()=>setError('')} aria-label="Tutup pesan">Tutup</button>}</div>}
+    {error&&<div role="alert" className="visual-error">{error}{!ready?<button type="button" onClick={()=>window.location.reload()}>Coba lagi</button>:<button type="button" onClick={()=>setError('')} aria-label="Tutup pesan">Tutup</button>}</div>}
     {preview&&<p className="visual-preview-note"><a href={dirty?undefined:meta.current?.previewUrl} aria-disabled={dirty} target="_blank" rel="noopener noreferrer">Buka draft di tab baru <ExternalLink size={14}/></a>{dirty&&' Simpan perubahan untuk membuka preview.'}</p>}
-    <div className="visual-workspace" aria-busy={busy} inert={!!autosave.recovery && !autosave.canRestore}>
-      {panelOpen&&<button className="visual-panel-backdrop" aria-label="Tutup panel" onClick={()=>setPanelOpen(false)}/>}
+    <div className="visual-workspace" aria-busy={busy}>
+      {panelOpen&&<button type="button" className="visual-panel-backdrop" aria-label="Tutup panel" onClick={()=>setPanelOpen(false)}/>}
       <aside className="visual-sidebar" aria-label="Panel konten" inert={(busy&&action!=='save')||uploading||!ready}>
-        <div className="visual-panel-heading"><h2>{target === 'home' ? 'Homepage' : 'Studi kasus'}</h2><button className="visual-panel-close" aria-label="Tutup panel konten" onClick={()=>setPanelOpen(false)}><X size={18}/></button></div>
-        <nav aria-label="Panel editor">{[['sections','Bagian',Layers],['content','Konten',Type],['add','Tambah',Plus]].map(([value,label,Icon])=><button key={value as string} aria-pressed={tab===value} onClick={()=>setTab(value as string)}><Icon size={16}/>{label as string}</button>)}</nav>
+        <div className="visual-panel-heading"><h2>{target === 'home' ? 'Homepage' : 'Studi kasus'}</h2><button type="button" className="visual-panel-close" aria-label="Tutup panel konten" onClick={()=>setPanelOpen(false)}><X size={18}/></button></div>
+        <nav aria-label="Panel editor">{[['sections','Bagian',Layers],['content','Konten',Type],['add','Tambah',Plus]].map(([value,label,Icon])=><button type="button" key={value as string} aria-pressed={tab===value} onClick={()=>setTab(value as string)}><Icon size={16}/>{label as string}</button>)}</nav>
         {tab==='content'&&<div className="visual-content-panel">
           {!selection?<div className="visual-empty"><Type size={24}/><h3>Pilih bagian untuk diedit</h3><p>Pilih bagian dari daftar atau klik elemen di kanvas.</p></div>:<>
             <h3>{selection.label}</h3>
@@ -231,17 +228,17 @@ export function VisualEditor({target}:{target:string}){
               {selection.link&&<><label className="visual-field">Tujuan link<input type="text" inputMode="url" value={selection.href} placeholder="https://… atau #contact" onChange={event=>attribute('href',event.target.value)}/></label><label className="visual-check"><input type="checkbox" checked={selection.blank} onChange={event=>{attribute('target',event.target.checked?'_blank':'_self');attribute('rel',event.target.checked?'noopener noreferrer':'');}}/>Buka di tab baru</label></>}
               {!selection.texts.length&&!selection.image&&!selection.link&&<p className="visual-hint">Pilih teks atau gambar untuk diedit.</p>}
             </>}
-            {activeSection&&<button className="visual-section-shortcut" onClick={()=>setTab('sections')}><Layers size={16}/>Atur bagian: {sectionTitle(activeSection)}</button>}
+            {activeSection&&<button type="button" className="visual-section-shortcut" onClick={()=>setTab('sections')}><Layers size={16}/>Atur bagian: {sectionTitle(activeSection)}</button>}
           </>}
         </div>}
-        {tab==='sections'&&<div className="visual-section-panel"><h3>Susunan halaman</h3><ol className="visual-section-list">{sections.map(component=><li key={component.cid}><button aria-pressed={activeSection===component} onClick={()=>{editor.current?.select(component);setTab('sections');setPanelOpen(true);component.getEl()?.scrollIntoView({block:'center',behavior:'smooth'});}}>{sectionTitle(component)}</button></li>)}</ol>
+        {tab==='sections'&&<div className="visual-section-panel"><h3>Susunan halaman</h3><ol className="visual-section-list">{sections.map(component=><li key={component.cid}><button type="button" aria-pressed={activeSection===component} onClick={()=>{editor.current?.select(component);setTab('sections');setPanelOpen(true);component.getEl()?.scrollIntoView({block:'center',behavior:'smooth'});}}>{sectionTitle(component)}</button></li>)}</ol>
           {activeSection&&<div className="visual-section-controls"><strong>{sectionTitle(activeSection)}</strong><button type="button" onClick={() => {
             const field = activeSection.find('h1,h2,h3,p,img,a')[0];
             if (field) editor.current?.select(field);
             setTab('content');
-          }}>Edit konten</button><div><button aria-label="Pindah bagian ke atas" disabled={sectionIndex<=0||sections[sectionIndex-1]?.parent()!==activeSection.parent()} onClick={()=>reorderSection(sectionIndex,sectionIndex-1)}><ArrowUp size={16}/></button><button aria-label="Pindah bagian ke bawah" disabled={sectionIndex<0||sectionIndex>=sections.length-1||sections[sectionIndex+1]?.parent()!==activeSection.parent()} onClick={()=>reorderSection(sectionIndex,sectionIndex+1)}><ArrowDown size={16}/></button><button className="visual-delete" aria-label="Hapus bagian" onClick={()=>removeSection(activeSection)}><Trash2 size={16}/>Hapus</button></div></div>}
+          }}>Edit konten</button><div><button type="button" aria-label="Pindah bagian ke atas" disabled={sectionIndex<=0||sections[sectionIndex-1]?.parent()!==activeSection.parent()} onClick={()=>reorderSection(sectionIndex,sectionIndex-1)}><ArrowUp size={16}/></button><button type="button" aria-label="Pindah bagian ke bawah" disabled={sectionIndex<0||sectionIndex>=sections.length-1||sections[sectionIndex+1]?.parent()!==activeSection.parent()} onClick={()=>reorderSection(sectionIndex,sectionIndex+1)}><ArrowDown size={16}/></button><button type="button" className="visual-delete" aria-label="Hapus bagian" onClick={()=>removeSection(activeSection)}><Trash2 size={16}/>Hapus</button></div></div>}
         </div>}
-        {tab==='add'&&<div className="visual-templates"><h3>Tambah bagian</h3><p className="visual-hint">{activeSection?`Setelah “${sectionTitle(activeSection)}”`:'Di akhir konten halaman'}</p>{templates.map(item=><button key={item.title} onClick={()=>addSection(item.html)}><item.icon size={20}/><span>{item.title}</span><Plus size={16}/></button>)}</div>}
+        {tab==='add'&&<div className="visual-templates"><h3>Tambah bagian</h3><p className="visual-hint">{activeSection?`Setelah “${sectionTitle(activeSection)}”`:'Di akhir konten halaman'}</p>{templates.map(item=><button type="button" key={item.title} onClick={()=>addSection(item.html)}><item.icon size={20}/><span>{item.title}</span><Plus size={16}/></button>)}</div>}
       </aside>
       <div className="visual-canvas" ref={canvas} inert={(busy&&action!=='save')||uploading}/>
       {!ready&&!error&&<div className="visual-loading"><AdminSkeleton /></div>}
@@ -282,7 +279,7 @@ const templates=[
   {title:'Judul & teks',icon:Type,html:'<section class="visual-section" data-cms-section="text"><h2>Judul</h2><p>Tulis ceritanya di sini.</p></section>'},
   {title:'Gambar & keterangan',icon:ImageIcon,html:'<section class="visual-section" data-cms-section="image"><figure><img src="/assets/images/hero-dark.jpg" alt="Ganti dengan gambar Anda"/><figcaption>Keterangan gambar</figcaption></figure></section>'},
   {title:'Dua kolom',icon:Layers,html:'<section class="visual-section visual-columns" data-cms-section="columns"><div class="visual-column"><h2>Judul pertama</h2><p>Tulis konten Anda di sini.</p></div><div class="visual-column"><h2>Judul kedua</h2><p>Tulis konten Anda di sini.</p></div></section>'},
-  {title:'Ajakan & tombol',icon:ExternalLink,html:'<section class="visual-section" data-cms-section="cta"><h2>Mari terhubung</h2><a class="button button-solid" href="#contact">Hubungi saya</a></section>'},
+  {title:'Ajakan & tombol',icon:ExternalLink,html:'<section class="visual-section" data-cms-section="cta"><h2>Mari terhubung</h2><a class="button button-primary" href="#contact">Hubungi saya</a></section>'},
 ];
 
 function TextField({value,onCommit}:{value:string;onCommit:(value:string)=>void}){

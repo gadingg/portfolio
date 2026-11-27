@@ -59,7 +59,7 @@ const legacyCovers = new Set([
   '30104e3c-5eea-4b93-93e9-5313698a7156_1600w.webp',
 ]);
 
-export function useBriefArtwork(project: Project) {
+export function shouldUseBriefArtwork(project: Project) {
   if (!projectPresentations[project.slug]) return false;
   const filename = project.cover_image_url?.split('/').pop()?.split('?')[0];
   return !filename || legacyCovers.has(filename);

@@ -15,11 +15,11 @@ export function MetricsBlock({ content }: { content: MetricsBlockContent }) {
             <span className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[-0.04em] text-[var(--accent)] leading-none">
               {item.value}
             </span>
-            <span className="text-xs sm:text-sm font-extrabold tracking-[0.1em] uppercase text-[#f3f0e8] mt-3">
+            <span className="text-xs sm:text-sm font-extrabold tracking-[0.1em] uppercase text-[var(--ink)] mt-3">
               {item.label}
             </span>
             {item.description && (
-              <span className="text-xs sm:text-sm text-[#f3f0e8]/60 mt-1.5 leading-relaxed">
+              <span className="text-xs sm:text-sm text-[var(--secondary)] mt-1.5 leading-relaxed">
                 {item.description}
               </span>
             )}

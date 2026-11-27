@@ -25,7 +25,7 @@ The latest request prioritizes visual work and problem solving over roles, dates
 - `docs/briefs/2026-10-12-enhancement-intake.md`
 
 ## Implementation Authorization
-The user approved continuation with “Go ahead.” Existing dark and orange identity is retained as the conservative interpretation of the master brief; composition and interaction are refined to meet the latest request.
+The user approved continuation with “Go ahead.” Existing dark charcoal identity is documented and evolved alongside the active Arctic Sprint palette (`DESIGN.md`); composition and interaction are refined to meet the latest request.
 
 The October 17 request also approves icon-only pause/resume controls and five-second advancement for the existing work carousels. See `docs/briefs/2026-10-17-works-videos.md` for the supplied Reel, example slots, and playback limitations.
 

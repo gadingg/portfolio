@@ -19,7 +19,7 @@ export async function POST(request:NextRequest){
     const raw=await request.text();if(Buffer.byteLength(raw)>4096)return NextResponse.json({error:'Isian terlalu panjang.'},{status:413,headers});
     const input=inputSchema.parse(JSON.parse(raw));
     // A replacement key can recover settings encrypted with an older server secret.
-    const current=await getAISettings().catch(error=>{if(!input.apiKey&&input.action!=='delete')throw error;return {apiKey:'',model:'gemini-3.8-flash',updatedAt:''};});
+    const current=await getAISettings().catch(error=>{if(!input.apiKey&&input.action!=='delete')throw error;return {apiKey:'',model:'gemini-flash-latest',updatedAt:''};});
     const settings={apiKey:input.action==='delete'?'':input.apiKey||current.apiKey,model:input.model||current.model};
     if(input.action==='test'){await testGemini(settings);return NextResponse.json({ok:true,message:'Koneksi Gemini berhasil. Model menerima permintaan.'},{headers});}
     if(input.action==='save'&&!settings.apiKey)return NextResponse.json({error:'Masukkan Gemini API key terlebih dahulu.'},{status:400,headers});

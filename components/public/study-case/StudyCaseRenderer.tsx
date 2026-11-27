@@ -33,7 +33,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
               return (
                 <h3
                   key={block.id || index}
-                  className="text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[#f3f0e8] mt-8 mb-3 leading-snug"
+                  className="text-xl sm:text-2xl font-bold tracking-[-0.03em] text-[var(--ink)] mt-8 mb-3 leading-snug"
                 >
                   {heading.text}
                 </h3>
@@ -42,7 +42,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             return (
               <h2
                 key={block.id || index}
-                className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-[-0.04em] text-[#f3f0e8] mt-12 mb-4 leading-tight"
+                className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-[-0.04em] text-[var(--ink)] mt-12 mb-4 leading-tight"
               >
                 {heading.text}
               </h2>
@@ -54,7 +54,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             return (
               <p
                 key={block.id || index}
-                className="case-copy mb-7 max-w-3xl text-base leading-[1.85] text-[#f3f0e8]/72 sm:text-lg"
+                className="case-copy mb-7 max-w-3xl text-base leading-[1.85] text-[var(--secondary)] sm:text-lg"
               >
                 {paragraph.text}
               </p>
@@ -85,7 +85,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                   />
                 </div>
                 {image.caption && (
-                  <figcaption className="mt-3 max-w-2xl text-xs leading-relaxed text-[#f3f0e8]/50">
+                  <figcaption className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
                     {image.caption}
                   </figcaption>
                 )}
@@ -107,9 +107,9 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             return (
               <blockquote
                 key={block.id || index}
-                className="glass rounded-[24px] p-6 sm:p-8 my-8 border-l border-l-[var(--accent)] border-t border-r border-b border-[#f3f0e8]/10"
+                className="rounded-[24px] p-6 sm:p-8 my-8 bg-[var(--surface)] border border-[var(--line)] border-l-2 border-l-[var(--accent)]"
               >
-                <p className="text-lg sm:text-xl md:text-2xl italic font-medium leading-relaxed text-[#f3f0e8]">
+                <p className="text-lg sm:text-xl md:text-2xl italic font-medium leading-relaxed text-[var(--ink)]">
                   &ldquo;{quote.quote}&rdquo;
                 </p>
                 {quote.attribution && (
@@ -134,7 +134,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                     key={`${image.url}-${i}`}
                     className={`group ${i === 0 && images.length > 2 ? 'sm:col-span-2' : ''}`}
                   >
-                    <div className={`relative overflow-hidden rounded-[16px] bg-[#10110f] ${i === 0 && images.length > 2 ? 'aspect-[16/9]' : 'aspect-[4/3]'}`}>
+                    <div className={`relative overflow-hidden rounded-[16px] bg-[var(--surface)] ${i === 0 && images.length > 2 ? 'aspect-[16/9]' : 'aspect-[4/3]'}`}>
                       <CaseImage
                         src={image.url}
                         alt={image.alt || `Project gallery image ${i + 1}`}
@@ -144,7 +144,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                       />
                     </div>
                     {image.caption && (
-                      <figcaption className="mt-2 text-xs leading-relaxed text-[#f3f0e8]/50">
+                      <figcaption className="mt-2 text-xs leading-relaxed text-[var(--secondary)]">
                         {image.caption}
                       </figcaption>
                     )}
@@ -157,23 +157,27 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
           case 'video': {
             const video = content as VideoBlockContent;
             return (
-              <div
-                key={block.id || index}
-                className="case-visual--wide my-12 overflow-hidden rounded-[18px] border border-[#f3f0e8]/10 bg-[#10110f] sm:rounded-[24px]"
-              >
-                <div className="relative aspect-[16/9] rounded-[14px] sm:rounded-[22px] overflow-hidden bg-[#10110f]">
-                  <video
-                    controls
-                    muted
-                    playsInline
-                    poster={video.poster}
-                    preload="none"
-                    className="h-full w-full object-cover"
-                  >
-                    <source src={video.url} type={/\.webm(?:\?|$)/i.test(video.url)?'video/webm':'video/mp4'} />
-                  </video>
+              <figure key={block.id || index} className="case-visual--wide my-12">
+                <div className="overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface)] sm:rounded-[24px]">
+                  <div className="relative aspect-[16/9] overflow-hidden bg-[var(--surface)]">
+                    <video
+                      controls
+                      muted
+                      playsInline
+                      poster={video.poster}
+                      preload="none"
+                      className="h-full w-full object-cover"
+                    >
+                      <source src={video.url} type={/\.webm(?:\?|$)/i.test(video.url)?'video/webm':'video/mp4'} />
+                    </video>
+                  </div>
                 </div>
-              </div>
+                {video.caption && (
+                  <figcaption className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
+                    {video.caption}
+                  </figcaption>
+                )}
+              </figure>
             );
           }
 
@@ -186,7 +190,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                 {items.map((item: string, i: number) => (
                   <li
                     key={i}
-                    className="flex items-start gap-3 text-base sm:text-lg text-[#f3f0e8]/75 leading-relaxed"
+                    className="flex items-start gap-3 text-base sm:text-lg text-[var(--secondary)] leading-relaxed"
                   >
                     {list.ordered?<span aria-hidden="true">{i+1}.</span>:<span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] mt-2.5 shrink-0" />}
                     <span>{item}</span>
@@ -212,7 +216,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                 <a
                   href={link.url}
                   target={link.target || '_blank'}
-                  rel="noreferrer"
+                  rel={link.target === '_self' ? undefined : 'noopener noreferrer'}
                   className="button button-outline"
                 >
                   <span>{link.label || 'Open link'}</span>

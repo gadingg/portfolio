@@ -1,14 +1,14 @@
 import Image from 'next/image';
 import { ArrowRight, FileText, ChartNoAxesCombined, CheckCheck, LayoutDashboard, CalendarDays } from 'lucide-react';
 import type { Project } from '@/types/portfolio';
-import { projectPresentations, useBriefArtwork } from '@/lib/project-presentation';
+import { projectPresentations, shouldUseBriefArtwork } from '@/lib/project-presentation';
 import { caseCoverSizes } from '@/lib/work-images';
 import { CaseImage } from './CaseImage';
 
 export function ProjectArtwork({ project, priority = false }: { project: Project; priority?: boolean }) {
   const presentation = projectPresentations[project.slug];
   const artwork=project.cmsWork?.artwork||presentation?.artwork;
-  const useArtwork=project.cmsWork?!project.cover_image_url:useBriefArtwork(project);
+  const useArtwork=project.cmsWork?!project.cover_image_url:shouldUseBriefArtwork(project);
   if(!project.cover_image_url&&!['listing','meta','mbg','hub','schedule'].includes(artwork||''))return <div className="project-art"><strong style={{fontSize:'clamp(28px,5vw,64px)',padding:40,lineHeight:1.15}}>{project.title}</strong></div>;
   if (!useArtwork) {
     return <div className={`project-art${['listing', 'mbg', 'meta', 'hub', 'schedule'].includes(artwork || '') ? ' device-project-image' : ''}`}><CaseImage src={project.cover_image_url} alt={project.cover_image_alt || project.title} fill priority={priority} sizes={caseCoverSizes} className="object-cover" /></div>;

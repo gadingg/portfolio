@@ -6,10 +6,11 @@ import './publish-review.css';
 
 export function usePublishReview() {
   const dialog=useRef<HTMLDialogElement>(null),resolve=useRef<((confirmed:boolean)=>void)|null>(null);
+  const trigger=useRef<HTMLElement|null>(null);
   const [summary,setSummary]=useState<PublishSummary|null>(null),id=useId();
-  function finish(value:boolean){const done=resolve.current;resolve.current=null;dialog.current?.close();setSummary(null);done?.(value);}
+  function finish(value:boolean){const done=resolve.current;resolve.current=null;dialog.current?.close();setSummary(null);if(trigger.current?.isConnected)trigger.current.focus();done?.(value);}
   function review(value:PublishSummary){
-    return new Promise<boolean>(done=>{if(resolve.current){done(false);return;}resolve.current=done;setSummary(value);});
+    return new Promise<boolean>(done=>{if(resolve.current){done(false);return;}trigger.current=typeof document!=='undefined'?document.activeElement as HTMLElement|null:null;resolve.current=done;setSummary(value);});
   }
   useEffect(()=>{if(summary&&!dialog.current?.open)dialog.current?.showModal();},[summary]);
   useEffect(()=>()=>{resolve.current?.(false);resolve.current=null;},[]);
@@ -24,5 +25,5 @@ export function usePublishReview() {
 }
 
 function PreviewImage({src}:{src?:string}) {
-  return src?<img className="publish-project-image" src={src} alt="" loading="lazy"/>:<span className="publish-project-image publish-project-placeholder"><Layers size={23} aria-hidden="true"/></span>;
+  return src?<img className="publish-project-image" src={src} width={64} height={56} alt="" loading="lazy"/>:<span className="publish-project-image publish-project-placeholder"><Layers size={23} aria-hidden="true"/></span>;
 }

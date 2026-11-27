@@ -1,5 +1,6 @@
 import { getPublicWorks } from '@/lib/db/works';
 import { workCardsHTML, worksJSON } from '@/lib/work-card-html';
+import Link from 'next/link';
 import Script from 'next/script';
 import { ArrowLeft } from 'lucide-react';
 import { StudyCaseHeader } from './study-case/StudyCaseHeader';
@@ -14,13 +15,13 @@ export async function WorksCollection({kind='all'}:{kind?:WorkKind|'all'}) {
   return <div className="showcase" id="case-top">
     <StudyCaseHeader />
     <main id="main-content" tabIndex={-1} className="section-shell collection-page">
-      <a className="text-link case-back" href="/#work"><ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio</a>
+      <Link className="text-link case-back" href="/#work"><ArrowLeft className="icon" aria-hidden="true" /> Back to portfolio</Link>
       <div className="collection-intro"><h1>{kind==='all'?'Portfolio':workLabels[kind]}</h1><p className="collection-count" role="status" aria-live="polite" aria-atomic="true" data-filter-status>{selected.length} {selected.length===1?'project':'projects'}</p></div>
       <div dangerouslySetInnerHTML={{__html:workFiltersHTML(kind,false,true)}}/>
       <noscript><nav className="collection-nav" aria-label="Work collections"><a href="/works">All</a>{workKinds.map(value=><a href={`/${value}`} key={value}>{workLabels[value]}</a>)}</nav></noscript>
       <section id="portfolio-results" data-work-kind={kind} data-collection="true" aria-label="Portfolio">
         <div className="works-grid" data-works-list aria-busy="false" dangerouslySetInnerHTML={{__html: workCardsHTML(selected,true) || '<p class="works-message">No portfolio items yet.</p>'}}/>
-        <div className="works-recovery" hidden><p role="status">Couldn't load the portfolio.</p><button type="button" className="button button-outline" data-retry-works>Try again</button></div>
+        <div className="works-recovery" hidden><p role="status">Couldn’t load the portfolio.</p><button type="button" className="button button-outline" data-retry-works>Try again</button></div>
         <noscript><p>Open a portfolio image or link to see the details.</p></noscript>
       </section>
     </main>

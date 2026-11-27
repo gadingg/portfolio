@@ -77,7 +77,7 @@ export function BlockEditor({
     <section className="cms-blocks">
       {confirmation}
       <div className="cms-panel-heading">
-        <h2>Cerita & screenshot</h2>
+        <h2 className="wm-sr-only">Daftar blok cerita</h2>
         <select
           aria-label="Tambah bagian"
           value=""
