@@ -87,7 +87,7 @@ export function VisualEditor({target}:{target:string}){
         if(cancelled||!canvas.current)return;
         meta.current=data;setVisualRevision(data.revision);setTitle(data.title);
         const ed=module.default.init({
-          container:canvas.current,height:'100%',width:'auto',storageManager:false,noticeOnUnload:false,
+          container:canvas.current,height:'100%',width:'auto',storageManager:false,noticeOnUnload:false,cssIcons:'',
           parser:{optionsHtml:{allowScripts:false,allowUnsafeAttr:false,allowUnsafeAttrValue:false}},components:html,style:css,fromElement:false,
           plugins:[(instance)=>{
             instance.Components.addType('works-feed',{
@@ -200,7 +200,7 @@ export function VisualEditor({target}:{target:string}){
     {publicationReview}
     <header className="visual-toolbar">
       <AdminLink href={target==='home'?'/admintgadink/dashboard/site?area=home':'/admintgadink/dashboard/works'} onClick={leave} className="visual-icon visual-back" aria-label="Kembali ke admin"><ArrowLeft size={20}/><span>Admin</span></AdminLink>
-      <div className="visual-title"><h1>{title}</h1>{ready&&(uploading||busy||!autosave.online||autosave.failed||(!dirty&&unpublished))&&<span role="status">{uploading?'Mengunggah…':busy?'Menyimpan…':!autosave.online?'Tidak ada koneksi':autosave.failed?'Gagal menyimpan':'Draft belum terbit'}</span>}</div>
+      <div className="visual-title"><h1>{title}</h1>{ready&&(uploading||busy||!autosave.online||autosave.failed||(!dirty&&unpublished))?<span role="status">{uploading?'Mengunggah…':busy?'Menyimpan…':!autosave.online?'Tidak ada koneksi':autosave.failed?'Gagal menyimpan':'Draft belum terbit'}</span>:ready&&!dirty&&!unpublished&&<span className="cms-synced-pill">Sudah tayang</span>}</div>
       <button type="button" className="visual-tools-toggle" aria-label="Alat editor" aria-expanded={toolsOpen} onClick={()=>setToolsOpen(!toolsOpen)}>Alat</button>
       <div className={`visual-tools-content ${toolsOpen?'is-open':''}`}>
       <div className="visual-history"><button type="button" aria-label="Urungkan" disabled={!ready||busy||uploading||!canUndo} onClick={()=>editor.current?.UndoManager.undo()}><Undo2 size={18}/></button><button type="button" aria-label="Ulangi" disabled={!ready||busy||uploading||!canRedo} onClick={()=>editor.current?.UndoManager.redo()}><Redo2 size={18}/></button></div>
@@ -273,6 +273,7 @@ function sectionOf(component:Component,ed:Editor){const sections=pageSections(ed
 function sectionTitle(component:Component){
   const heading=/^h[1-3]$/.test(component.get('tagName')||'')?component:component.find('h1,h2,h3')[0];
   const doc=new DOMParser().parseFromString(heading?.getInnerHTML()||'','text/html');
+  doc.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
   return doc.body.textContent?.trim().replace(/\s+/g,' ').slice(0,64)||component.getAttributes()['aria-label']||({'text':'Judul & teks','image':'Gambar & keterangan','columns':'Dua kolom','cta':'Ajakan & tombol'} as Record<string,string>)[component.getAttributes()['data-cms-section']]||component.find('img')[0]?.getAttributes().alt||'Bagian';
 }
 const templates=[

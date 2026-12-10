@@ -155,9 +155,23 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
   $('#menu-toggle').removeClass('button button-outline').attr({ 'aria-label': 'Open menu', title: 'Open menu' }).empty().append('<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#menu"></use></svg>');
   $('.contact-section .contact-email, .contact-section [data-contact-email], .contact-section a[data-social="email"]').remove();
   $('.contact-section [data-copy-email]').remove();
-  if(site.cv.email) $('.contact-layout > div').last().append(
+  const contactRight = $('.contact-layout > div').last();
+  if (!contactRight.children('.actions').length) {
+    const actions = $('<div class="actions"></div>');
+    contactRight.children('a.button').appendTo(actions);
+    contactRight.append(actions);
+  }
+  const contactActions = contactRight.children('.actions').first();
+  if(site.cv.email) contactActions.append(
     $('<button type="button" class="button contact-copy-email" data-copy-email></button>').attr('data-email',site.cv.email).text('Copy email').append('<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#mail"></use></svg>')
   );
+  if (!$('.contact-section .contact-availability').length) {
+    const titleEl = $('#contact-title');
+    if (titleEl.length) {
+      if (titleEl.parent().hasClass('contact-layout')) titleEl.wrap('<div></div>');
+      titleEl.before('<span class="contact-availability"><span class="availability-dot" aria-hidden="true"></span>Available for career opportunities &amp; collaborations</span>');
+    }
+  }
   if(!$('#work [data-work-filters]').length) $('#work > .section-heading').after(workFiltersHTML());
   $('#work').attr('data-work-explorer','').attr('id','work');
   if(!$('#work #portfolio-results').length&&$('#work > .works-group').length) $('#work > .works-group').wrapAll('<div id="portfolio-results" class="portfolio-results"></div>');
@@ -188,6 +202,10 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
     }
   });
   $('.about-copy p,.contact-layout p,.contact-bottom > span').filter((_index, element) => !$(element).text().trim()).remove();
+  $('.contact-bottom > .contact-location').remove();
+  if (!$('.contact-bottom > span').length) {
+    $('.contact-bottom').prepend($('<small class="contact-location"></small>').text('Surabaya, Indonesia · Open for career & collaboration'));
+  }
   $('.about-quote').each((_index, element) => {
     const quote = $(element), statement = quote.find('.about-statement');
     if (statement.text() === 'Plan campaigns. Design visuals. Build useful tools.') quote.replaceWith(statement);
@@ -227,6 +245,12 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
   $('#visuals [data-works-list]').removeClass('works-grid').addClass('editorial-gallery works-track').removeAttr('tabindex aria-label');
   $('#visuals .gallery-hint').remove();
   $('#visuals [data-works-list]').after(designControls);
+  const capabilityNotes = [
+    'Campaign planning, Meta Ads, content pillars & conversion funnel',
+    'Social media systems, event key visuals & brand collateral',
+    'Internal databases, reporting dashboards & workflow tools',
+    'AI-assisted prototyping, prompt systems & daily process automation',
+  ];
   $('.capability-list').each((_index,element) => {
     const list=$(element);
     if(!list.hasClass('capability-bento-v2')||list.children('.capability-card').length!==4){
@@ -234,9 +258,23 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
       list.addClass('capability-bento-v2');
     }
     list.children('.capability-card').each((index,card)=>{
-      $(card).find('h4').first().text(values[`capabilityTitle${index}`]||capabilityTitles[index]);
-      $(card).find('p,summary,.sample-label').remove();
+      const titleNode=$(card).find('h4').first();
+      titleNode.text(values[`capabilityTitle${index}`]||capabilityTitles[index]);
+      $(card).find('p,summary,.sample-label,.capability-note').remove();
+      if(!titleNode.parent().hasClass('capability-heading-copy'))titleNode.wrap('<div class="capability-heading-copy"></div>');
+      if(capabilityNotes[index])titleNode.after($('<span class="capability-note"></span>').text(capabilityNotes[index]));
     });
+  });
+  $('.toolkit-groups p').each((_index, element) => {
+    const p = $(element);
+    if (p.children('.toolkit-tag').length) return;
+    const raw = p.text().trim();
+    if (!raw) return;
+    const parts = raw.split(/\s*·\s*/).filter(Boolean);
+    if (parts.length) {
+      p.addClass('toolkit-tags').empty();
+      parts.forEach((part) => p.append($('<span class="toolkit-tag"></span>').text(part)));
+    }
   });
   $('.capability-ai .ai-core use').attr('href', '/assets/icons/lucide.svg#cpu');
   $('.capability-web .browser-front').each((_index,element)=>{if(!$(element).find('.browser-progress').length)$(element).append('<span class="browser-progress"></span>');});
@@ -266,7 +304,7 @@ export async function renderHomepage(site: SiteContent,caseSlugs?:string[],about
     work.attr('data-homepage-works','');
     work.find('[data-work-filters],#portfolio-results,.works-group,.works-all-footer').remove();
     work.children('.section-heading').after(workFiltersHTML('all',true));
-    work.append('<div id="portfolio-results" class="portfolio-results" data-work-kind="all" data-homepage-limit="6" aria-label="Selected portfolio"><div class="works-grid" data-works-list aria-busy="true"><p class="works-message" role="status">Loading portfolio…</p></div><div class="works-recovery" hidden><p role="status">Couldn\'t load the portfolio.</p><button type="button" class="button button-outline" data-retry-works>Try again</button></div></div><div class="works-all-footer"><a class="text-link" href="/works" data-view-all-works>View all works <svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-right"></use></svg></a></div>');
+    work.append('<div id="portfolio-results" class="portfolio-results" data-work-kind="all" data-homepage-limit="6" aria-label="Selected portfolio"><div class="works-grid" data-works-list aria-busy="true"><p class="works-message" role="status">Loading portfolio…</p></div><div class="works-recovery" hidden><p role="status">Couldn’t load the portfolio.</p><button type="button" class="button button-outline" data-retry-works>Try again</button></div></div><div class="works-all-footer"><a class="text-link" href="/works" data-view-all-works>View all works <svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-right"></use></svg></a></div>');
   }
   $('[data-close-dialog]').each((_index, element) => {
     $(element).attr('class','work-dialog-close').attr('aria-label','Close menu').empty().append('<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#x"></use></svg>');

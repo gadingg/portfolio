@@ -17,10 +17,11 @@ export function PublicationBar({dirty, unpublished, busy, publishing, savingDraf
 }) {
   const status = offline ? 'Tidak ada koneksi' : failed ? 'Gagal menyimpan' : !dirty && unpublished ? 'Draft belum terbit' : '';
   const pending = dirty || unpublished || failed || publishing || savingDraft;
-  if (!visibility && !status && !pending) return null;
+  const synced = !pending && !status;
   return <div className="cms-sticky-toolbar wm-savebar cms-publish-bar" aria-label="Publikasi">
     {visibility && <label className="wm-check"><input type="checkbox" checked={visibility.checked} disabled={busy} onChange={event => visibility.onChange(event.target.checked)} />Tampilkan di website</label>}
     <div className="cms-publish-bar-actions">
+      {synced && <span className="cms-synced-pill">Semua perubahan tayang</span>}
       {status && <span role="status" className="wm-save-status">{status}</span>}
       {onSaveDraft && dirty && <button type="button" className="wm-button" disabled={busy || offline} onClick={onSaveDraft} aria-busy={savingDraft}>
         {savingDraft ? 'Menyimpan draft…' : 'Simpan draft'}

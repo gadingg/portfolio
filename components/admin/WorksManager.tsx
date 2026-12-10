@@ -20,6 +20,7 @@ import {
   Search,
   ListOrdered,
   Check,
+  Star,
 } from 'lucide-react';
 import {
   workKinds,
@@ -74,7 +75,10 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
   const savedRef = useRef(saved);
   function mediaBusy(value: boolean) { uploadBusy.current = value; setBusy(value); }
   const [query, setQuery] = useState('');
-  const [incompleteOnly, setIncompleteOnly] = useState(selection?.status === 'incomplete');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'incomplete' | 'live' | 'hidden'>(
+    selection?.status === 'incomplete' || selection?.status === 'live' || selection?.status === 'hidden' ? selection.status : 'all',
+  );
+  const incompleteOnly = statusFilter === 'incomplete';
   const incompleteIds = incompletePublishedIds(published);
   const incompleteItems = items.filter(item => incompleteIds.has(item.id));
   const [showImport, setShowImport] = useState(false);
@@ -126,12 +130,14 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
       setBusy(false);
     }
   }
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => {
     if (initial) return;
     const selectedKind=new URLSearchParams(window.location.search).get('kind');
     if(workKinds.includes(selectedKind as WorkKind))setKind(selectedKind as WorkKind);
-    load();
-  }, []);
+    loadRef.current();
+  }, [initial]);
   useEffect(() => {
     window.scrollTo({top:0,behavior:'instant'});
     document.querySelector('.admin-main')?.scrollTo({top:0,behavior:'instant'});
@@ -147,10 +153,10 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
     url.searchParams.set('kind', kind);
     if (editing) url.searchParams.set('work', editing);
     else url.searchParams.delete('work');
-    if (incompleteOnly) url.searchParams.set('status', 'incomplete');
+    if (statusFilter !== 'all') url.searchParams.set('status', statusFilter);
     else url.searchParams.delete('status');
     window.history.replaceState(null, '', url);
-  }, [kind, editing, revision, incompleteOnly]);
+  }, [kind, editing, revision, statusFilter]);
   useEffect(() => {
     const close = (event: PointerEvent | KeyboardEvent) => {
       if (event instanceof KeyboardEvent && event.key !== 'Escape') return;
@@ -307,8 +313,16 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
     const menu = target.closest('details');
     if (menu) { menu.open = false; menu.querySelector<HTMLElement>('summary')?.focus(); }
   }
+  const featuredIds = new Set(homepageWorks(items).map(value => value.id));
+  const matchesStatus = (value: WorkItem) =>
+    statusFilter === 'incomplete' ? incompleteIds.has(value.id)
+      : statusFilter === 'live' ? value.published && !workReadiness(value)
+      : statusFilter === 'hidden' ? !value.published
+      : true;
+  const filteredByStatus = items.filter(matchesStatus);
   const item = items.find((value) => value.id === editing),
-    visible = items.filter((value) => value.kind === kind && (!incompleteOnly || incompleteIds.has(value.id)) && value.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+    visible = items.filter((value) => value.kind === kind && matchesStatus(value) && value.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  const pendingSummary = !item && (dirty || unpublished) ? summarizeWorks(items, published) : null;
   const publicItem = published.find(value => value.id === editing && value.published);
   async function openVisual() {
     if (!item || uploadBusy.current) return;
@@ -374,7 +388,14 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
           <ExternalLink size={18} />
         </a>}
       </div>
-      {revision!==null&&!showTrash&&!item&&(dirty||unpublished)&&<section id="collection-changes" className="collection-change-panel" aria-labelledby="collection-review-title"><h2 id="collection-review-title">Draft koleksi</h2><button type="button" className="wm-button" disabled={busy||!autosave.online} onClick={()=>{void save('publish');}}>Tinjau sebelum terbit</button>{!autosave.online&&<p role="status">Tidak ada koneksi.</p>}</section>}
+      {revision!==null&&!showTrash&&!item&&(dirty||unpublished)&&<section id="collection-changes" className="collection-change-panel" aria-labelledby="collection-review-title">
+        <div className="collection-change-copy">
+          <h2 id="collection-review-title">Draft koleksi belum terbit</h2>
+          {pendingSummary&&<p>{pendingSummary.entries.length} perubahan{pendingSummary.entries.length?`: ${pendingSummary.entries.slice(0,3).map(entry=>entry.title).join(', ')}${pendingSummary.entries.length>3?` (+${pendingSummary.entries.length-3} lainnya)`:''}`:''}</p>}
+        </div>
+        <button type="button" className="wm-button wm-primary" disabled={busy||!autosave.online} onClick={()=>{void save('publish');}}>Tinjau sebelum terbit</button>
+        {!autosave.online&&<p role="status">Tidak ada koneksi.</p>}
+      </section>}
       {revision !== null && item && <PublicationBar dirty={selectedDirty} unpublished={selectedUnpublished} busy={busy} publishing={operation === 'publish'}
         savingDraft={operation === 'save'}
         onSaveDraft={item.published || publicItem ? () => { void save('save'); } : undefined}
@@ -407,14 +428,14 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
                 type="button"
                 className="wm-button"
                 aria-pressed={!showTrash && kind === value}
-                aria-label={`${workLabels[value]} ${(incompleteOnly ? incompleteItems : items).filter(work => work.kind === value).length}`}
+                aria-label={`${workLabels[value]} ${filteredByStatus.filter(work => work.kind === value).length}`}
                 disabled={busy}
                 onClick={() => { setShowTrash(false); setKind(value); setQuery(''); setShowImport(false); setShowFeatured(false); setReorderMode(false); }}
               >
                 <span className="wm-tab-label">{workLabels[value]}</span>
                 <span className="wm-tab-short" aria-hidden="true">{{webapp:'Web / Apps',design:'Desain',video:'Video'}[value]}</span>
-                <span>
-                  {(incompleteOnly ? incompleteItems : items).filter(item => item.kind === value).length}
+                <span className="wm-tab-count">
+                  {filteredByStatus.filter(item => item.kind === value).length}
                 </span>
               </button>
             ))}
@@ -435,20 +456,15 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
             }) : <div className="wm-empty"><Trash2 size={28} aria-hidden="true"/><p>Sampah kosong</p></div>}
           </section> : <>
 
-          {incompleteOnly && <div className="wm-filter-status"><span>Belum lengkap · {visible.length} portofolio</span><button type="button" className="wm-button" onClick={() => {setIncompleteOnly(false);setReorderMode(false);}}>Lihat semua</button></div>}
+          {statusFilter !== 'all' && <div className="wm-filter-status"><span>{{incomplete:'Belum lengkap',live:'Tayang di website',hidden:'Disembunyikan'}[statusFilter]} · {visible.length} portofolio</span><button type="button" className="wm-button" onClick={() => {setStatusFilter('all');setReorderMode(false);}}>Lihat semua</button></div>}
           <div className="wm-toolbar">
-            {reorderMode && <button type="button" className="wm-button" aria-label="Selesai atur urutan" onClick={() => setReorderMode(false)}><Check size={18} aria-hidden="true"/>Selesai</button>}
             <label className="wm-search"><span className="wm-sr-only">Cari portofolio</span><Search size={18} aria-hidden="true"/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Cari judul…" /></label>
             <div className="wm-create-actions">
+              {kind === 'webapp' && <button type="button" className="wm-button" aria-pressed={showFeatured} disabled={busy} onClick={() => { setShowFeatured(value => !value); setShowImport(false); }}><Star size={16} aria-hidden="true"/>Pilihan homepage ({featuredIds.size}/3)</button>}
+              <button type="button" className="wm-button" aria-pressed={reorderMode} disabled={busy || !!query || statusFilter !== 'all'} onClick={() => setReorderMode(value => !value)}>{reorderMode ? <Check size={16} aria-hidden="true"/> : <ListOrdered size={16} aria-hidden="true"/>}{reorderMode ? 'Selesai urut' : 'Atur urutan'}</button>
+              <button type="button" className="wm-button" aria-pressed={showImport} disabled={busy} onClick={() => { setShowImport(value => !value); setShowFeatured(false); }}><Upload size={16} aria-hidden="true"/>Upload massal</button>
               <button type="button" className="wm-button wm-primary" disabled={busy} onClick={() => {setShowImport(false);add();}}><Plus size={18} aria-hidden="true"/>{addLabel}</button>
-              <details className="wm-action-menu">
-              <summary className="wm-button" aria-label="Opsi koleksi">Opsi koleksi</summary>
-              <div className="wm-menu-panel">
-                <button type="button" disabled={busy || !!query || reorderMode || incompleteOnly} onClick={event => { closeMenu(event.currentTarget); setReorderMode(true); }}><ListOrdered size={18}/>Atur urutan</button>
-                {kind === 'webapp' && <button type="button" disabled={busy} onClick={event => { closeMenu(event.currentTarget); setShowFeatured(true); setShowImport(false); }}><Eye size={18}/>Pilihan homepage</button>}
-                <button type="button" disabled={busy} onClick={event => { closeMenu(event.currentTarget); setShowFeatured(false); setShowImport(true); }}><Upload size={18}/>Upload beberapa file</button>
-              </div>
-            </details></div>
+            </div>
           </div>
           {showFeatured && kind === 'webapp' && <section className="wm-import-panel" aria-label="Pilihan homepage">
             <div className="cms-panel-heading"><h2>Pilihan homepage</h2><button type="button" className="wm-button" onClick={() => setShowFeatured(false)}>Tutup</button></div>
@@ -495,10 +511,16 @@ export function WorksManager({initial, selection}: {initial?: InitialWorks; sele
                   </span>
                   <span className="wm-summary">
                     <strong>{work.title}</strong>
-                    <span>
-                      {!sameDraftContent(JSON.stringify(work), JSON.stringify(published.find(value => value.id === work.id) || null)) ? 'Draft belum terbit' : !work.published ? 'Disembunyikan' : workReadiness(work) || 'Tayang'}
-                      {work.caseStudy ? ' · Studi kasus' : ''}
-
+                    <span className="wm-row-badges">
+                      {!sameDraftContent(JSON.stringify(work), JSON.stringify(published.find(value => value.id === work.id) || null))
+                        ? <span className="wm-pill wm-pill-draft">Draft belum terbit</span>
+                        : !work.published
+                          ? <span className="wm-pill">Disembunyikan</span>
+                          : workReadiness(work)
+                            ? <span className="wm-pill wm-pill-draft">{workReadiness(work)}</span>
+                            : <span className="wm-pill wm-pill-live">Tayang</span>}
+                      {featuredIds.has(work.id) && <span className="wm-pill wm-pill-featured"><Star size={12} aria-hidden="true"/>Homepage</span>}
+                      {work.caseStudy && <span className="wm-pill">Studi kasus</span>}
                     </span>
                   </span>
                   <span className="wm-edit" aria-hidden="true"><FileText size={18}/></span>

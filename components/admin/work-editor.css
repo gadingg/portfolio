@@ -49,3 +49,6 @@
   .wm-workspace .wm-toolbar :is(.wm-search,.wm-create-actions){grid-column:1}
   .wm-create-actions{flex-wrap:wrap}
 }
+
+.work-story-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.work-story-header h2{margin:0;font-size:18px;font-weight:700}

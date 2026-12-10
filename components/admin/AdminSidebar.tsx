@@ -129,7 +129,7 @@ export function AdminSidebar() {
           rel="noopener noreferrer"
           className="admin-public-link"
         >
-          <ExternalLink size={18} aria-hidden="true"/>Lihat website
+          Lihat website
         </AdminLink>
         <button
           type="button"

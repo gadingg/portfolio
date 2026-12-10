@@ -12,17 +12,25 @@ const safeURL = (value: string) => {
 };
 export const worksJSON = (items: WorkItem[]) => JSON.stringify({items:items.filter(item=>item.published).map(publicWork)}).replace(/</g, '\\u003c');
 
+const kindBadges: Record<WorkItem['kind'], string> = {
+  webapp: 'Web App',
+  design: 'Visual Design',
+  video: 'Branding & Video',
+};
+
 export function workCardsHTML(items: WorkItem[], collection = false, showcase = false, headingTag?: 'h3'): string {
   return items.map(original => {
     const item = cleanPlaceholderCopy(publicWork(original));
     const title = escape(item.title), src = safeURL(item.image), href = safeURL(item.caseStudy ? `/work/${item.caseStudy.slug}` : item.url);
     const heading = headingTag || (collection ? 'h2' : 'h4');
+    const unified = headingTag === 'h3' || collection;
+    const badge = unified ? `<span class="work-kind-badge work-kind-${item.kind}">${kindBadges[item.kind]}</span>` : '';
     const thumbnail=workThumbnail(src);
     const picture = src ? `<img src="${escape(thumbnail.src)}"${thumbnail.srcSet?` srcset="${escape(thumbnail.srcSet)}" sizes="${thumbnail.sizes}"`:''} alt="${escape(item.imageAlt || item.title)}" loading="lazy" decoding="async"/>` : `<span class="work-type-art"><span>${title}</span></span>`;
     const destination = item.demo ? 'Preview' : item.caseStudy ? 'View case study' : 'Open app';
     const arrow = '<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-right"></use></svg>';
     if (item.kind === 'webapp') {
-      const content = `<span class="work-media work-art-${item.artwork}">${picture}</span><${heading} class="work-card-title">${title}</${heading}>${item.description ? `<p class="work-card-description">${escape(item.description)}</p>` : ''}<div class="work-card-meta"><span class="work-destination">${destination}${arrow}</span></div>`;
+      const content = `<span class="work-media work-art-${item.artwork}">${picture}</span>${badge}<${heading} class="work-card-title">${title}</${heading}>${item.description ? `<p class="work-card-description">${escape(item.description)}</p>` : ''}<div class="work-card-meta"><span class="work-destination">${destination}${arrow}</span></div>`;
       return `<article data-ssr-work-id="${escape(item.id)}" class="work-card work-card-webapp">${href ? `<a class="work-card-link" href="${escape(href)}" aria-label="${destination}: ${title}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'}>${content}</a>` : `<div class="work-card-link">${content}</div>`}</article>`;
     }
     const file=item.videoSource==='instagram'?'':safeURL(item.videoFile||''),instagramOriginal=instagramURL(item.url);
@@ -31,11 +39,11 @@ export function workCardsHTML(items: WorkItem[], collection = false, showcase = 
     const videoLabel=playable?'Watch video':instagram?'View on Instagram':'Preview';
     const destinationURL=item.kind==='video'?(playable?file:instagram?instagramOriginal!:src):src;
     const external=item.kind==='video'&&!playable&&instagram;
-    if (headingTag === 'h3') {
+    if (unified) {
       const label = item.kind === 'design' ? 'View design' : videoLabel;
       const media = `<a class="work-media work-art-${item.artwork}" href="${escape(destinationURL)}" aria-label="${item.kind === 'design' ? 'Enlarge' : videoLabel}: ${title}"${external?' target="_blank" rel="noopener noreferrer"':''}>${picture}</a>`;
       const headingHTML = href && item.kind === 'design' ? `<a class="design-title-link" href="${escape(href)}">${title}</a>` : title;
-      return `<article data-ssr-work-id="${escape(item.id)}" class="work-card work-card-${item.kind}"><div class="work-card-link work-card-interactive">${media}<h3 class="work-card-title">${headingHTML}</h3><div class="work-card-meta"><span class="work-destination">${label}${arrow}</span></div></div></article>`;
+      return `<article data-ssr-work-id="${escape(item.id)}" class="work-card work-card-${item.kind}"><div class="work-card-link work-card-interactive">${media}${badge}<${heading} class="work-card-title">${headingHTML}</${heading}><div class="work-card-meta"><span class="work-destination">${label}${arrow}</span></div></div></article>`;
     }
     const media = `<a class="work-media work-art-${item.artwork}" href="${escape(destinationURL)}" aria-label="${item.kind === 'design' ? 'Enlarge' : videoLabel}: ${title}"${external?' target="_blank" rel="noopener noreferrer"':''}>${picture}${item.kind === 'video' ? `<span class="video-bottom"><span class="video-play">${videoLabel}</span><strong>${title}</strong></span>` : ''}</a>`;
     const caption = item.kind === 'design' ? `<div class="${showcase ? 'video-bottom design-showcase-caption' : 'work-caption'}"><${heading} class="work-card-title">${href ? `<a class="design-title-link" href="${escape(href)}">${title}</a>` : title}</${heading}></div>` : '';

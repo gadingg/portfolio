@@ -33,16 +33,19 @@ export function Overview({ draft, published, engagement, days }: {
     </header>
 
     <section className="overview-stats" aria-label="Ringkasan portofolio">
-      <div className="overview-stat overview-stat-total"><div className="overview-stat-heading"><h2>Total portofolio</h2><Layers3 aria-hidden="true" /></div><strong>{number(summary.total)}</strong></div>
-      <div className="overview-stat"><div className="overview-stat-heading"><h2>Tayang di website</h2><Eye aria-hidden="true" /></div><strong>{number(summary.live)}</strong></div>
+      <Link className="overview-stat overview-stat-total overview-stat-link" href="/admintgadink/dashboard/works"><div className="overview-stat-heading"><h2>Total portofolio</h2><Layers3 aria-hidden="true" /></div><strong>{number(summary.total)}</strong></Link>
+      <Link className="overview-stat overview-stat-link" href="/admintgadink/dashboard/works?status=live"><div className="overview-stat-heading"><h2>Tayang di website</h2><Eye aria-hidden="true" /></div><strong>{number(summary.live)}</strong></Link>
       <Link className="overview-stat overview-stat-link" href="/admintgadink/dashboard/works?status=incomplete"><div className="overview-stat-heading"><h2>Belum lengkap</h2><CircleAlert aria-hidden="true" /></div><strong>{number(summary.incomplete)}</strong></Link>
-      <div className="overview-stat"><div className="overview-stat-heading"><h2>Disembunyikan</h2><EyeOff aria-hidden="true" /></div><strong>{number(summary.hidden)}</strong></div>
+      <Link className="overview-stat overview-stat-link" href="/admintgadink/dashboard/works?status=hidden"><div className="overview-stat-heading"><h2>Disembunyikan</h2><EyeOff aria-hidden="true" /></div><strong>{number(summary.hidden)}</strong></Link>
     </section>
 
     {summary.changed && <section className="overview-change-card" aria-labelledby="collection-change-title">
       <span className="overview-change-icon"><Layers3 size={24} aria-hidden="true"/></span>
-      <h2 id="collection-change-title">Draft koleksi belum terbit</h2>
-      <AdminLink className="wm-button" href="/admintgadink/dashboard/works#collection-changes">Buka draft<ArrowRight size={18} aria-hidden="true"/></AdminLink>
+      <div>
+        <h2 id="collection-change-title">Draft koleksi belum terbit</h2>
+        <p>{summary.pending.entries.length} perubahan{summary.pending.entries.length ? `: ${summary.pending.entries.slice(0, 3).map(entry => entry.title).join(', ')}${summary.pending.entries.length > 3 ? ` (+${summary.pending.entries.length - 3} lainnya)` : ''}` : ''}</p>
+      </div>
+      <AdminLink className="wm-button wm-primary" href="/admintgadink/dashboard/works#collection-changes">Tinjau &amp; terbitkan<ArrowRight size={18} aria-hidden="true"/></AdminLink>
     </section>}
 
 

@@ -3,7 +3,7 @@
   const dialog=document.createElement('dialog');
   dialog.className='cv-dialog';
   dialog.setAttribute('aria-labelledby','cv-dialog-title');
-  dialog.innerHTML='<header class="cv-dialog-header"><h2 id="cv-dialog-title">CV</h2><button class="work-dialog-close" type="button" aria-label="Close CV"><svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#x"></use></svg></button></header>';
+  dialog.innerHTML='<header class="cv-dialog-header"><h2 id="cv-dialog-title">Curriculum Vitae</h2><div class="cv-dialog-actions"><a class="cv-dialog-open" href="/cv" data-cv-direct>Open full page <svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-up-right"></use></svg></a><button class="work-dialog-close" type="button" aria-label="Close CV"><svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#x"></use></svg></button></div></header>';
   const close=dialog.querySelector('button');
   let trigger,frame;
   close.addEventListener('click',()=>dialog.close());
@@ -15,7 +15,7 @@
   });
   document.addEventListener('click',event=>{
     const link=event.target.closest?.('a[href]');
-    if(event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    if(event.defaultPrevented||!link||link.hasAttribute('data-cv-direct')||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
     let url;
     try{url=new URL(link.href,location.href);}catch{return;}
     if(url.origin!==location.origin||url.pathname!=='/cv'||url.searchParams.has('preview'))return;

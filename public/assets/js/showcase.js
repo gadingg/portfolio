@@ -14,9 +14,13 @@
   let frame;
   function updateActive(){
     const threshold=(header?.getBoundingClientRect().height||72)+window.innerHeight*.25;
+    const nearBottom=window.scrollY>80&&window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-48;
     navigationGroups.forEach(navigation=>{
-      const sections=[...new Set(navigation.map(link=>document.getElementById(link.hash.slice(1))).filter(Boolean))];
-      const current=sections.filter(section=>section.getBoundingClientRect().top<=threshold).sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top)[0];
+      const sections=[...new Set(navigation.map(link=>document.getElementById(link.hash.slice(1))).filter(el=>el&&!el.hasAttribute('data-filter-kind')))];
+      const contact=sections.find(section=>section.id==='contact');
+      const current=nearBottom&&contact
+        ?contact
+        :sections.filter(section=>section.getBoundingClientRect().top<=threshold).sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top)[0];
       navigation.forEach(link=>{
         const active=!!current&&link.hash===`#${current.id}`;
         if(active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');

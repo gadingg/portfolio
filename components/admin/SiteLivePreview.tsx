@@ -4,15 +4,15 @@ import {Monitor, Smartphone} from 'lucide-react';
 import {siteFields, type SiteContent} from '@/lib/site';
 import {websiteSections, websiteSectionForField, type WebsiteSection} from '@/lib/site-editor';
 
-export function SiteLivePreview({content, selected, onSelect}:{
-  content:SiteContent; selected:WebsiteSection|''; onSelect:(section:WebsiteSection,field?:string)=>void;
+export function SiteLivePreview({content, selected, onSelect, initialHtml = ''}:{
+  content:SiteContent; selected:WebsiteSection|''; onSelect:(section:WebsiteSection,field?:string)=>void; initialHtml?:string;
 }){
   const frame=useRef<HTMLIFrameElement>(null);
   const viewport=useRef<HTMLDivElement>(null);
   const scroll=useRef(0), jump=useRef<WebsiteSection|null>(null);
   const selectRef=useRef(onSelect);
   selectRef.current=onSelect;
-  const [html,setHtml]=useState(''),[mobile,setMobile]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+  const [html,setHtml]=useState(initialHtml),[mobile,setMobile]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0);
   const [scale,setScale]=useState(1);
   const hasPreview=Boolean(html);
 
@@ -35,13 +35,25 @@ export function SiteLivePreview({content, selected, onSelect}:{
     window.scrollTo({top:window.scrollY+element.getBoundingClientRect().top-offset,behavior:'instant'});
   }
 
+  const contentKey=JSON.stringify(content);
+  const contentRef=useRef(content);
+  contentRef.current=content;
+  const initialKey=useRef(initialHtml ? contentKey : '');
+  const loadedOnce=useRef(Boolean(initialHtml));
+
   useEffect(()=>{
+    if(initialKey.current && contentKey===initialKey.current && retry===0){
+      initialKey.current='';
+      return;
+    }
     const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),15000);
+    const delay=loadedOnce.current?280:0;
     const timer=setTimeout(async()=>{
       try{
         const response=await fetch('/api/admin/preview/site',{
-          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(content),
-          signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]),
+          method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(contentRef.current),
+          signal:controller.signal,
         });
         if(!response.ok){
           const data=await response.json();
@@ -49,14 +61,15 @@ export function SiteLivePreview({content, selected, onSelect}:{
         }
         const next=await response.text();
         if(controller.signal.aborted)return;
+        loadedOnce.current=true;
         scroll.current=frame.current?.contentWindow?.scrollY||0;
         setHtml(next);setError('');
       }catch(cause){
         if(!controller.signal.aborted)setError(cause instanceof Error?cause.message:'Pratinjau belum bisa dimuat.');
-      }
-    },300);
-    return()=>{clearTimeout(timer);controller.abort();};
-  },[content,retry]);
+      }finally{clearTimeout(timeout);}
+    },delay);
+    return()=>{clearTimeout(timer);clearTimeout(timeout);controller.abort();};
+  },[contentKey,retry]);
 
   const markSelection = useCallback((section:WebsiteSection|'',move=false)=>{
     const document=frame.current?.contentDocument;

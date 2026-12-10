@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Plus, Trash2, X } from 'lucide-react';
+import { ChevronRight, Plus, Trash2, X } from 'lucide-react';
 import { PaletteEditor } from './PaletteEditor';
 import { siteFields, type SiteContent } from '@/lib/site';
 import { FileDrop } from './FileDrop';
@@ -20,7 +20,18 @@ import './site-editor.css';
 type InitialSite = {draft: SiteContent; published: SiteContent; revision: number};
 const cvPanels={pdf:'PDF',profile:'Profil',experience:'Pengalaman',education:'Pendidikan'} as const;
 type CVPanel=keyof typeof cvPanels;
-export function SiteManager({initial, initialArea}: {initial?: InitialSite; initialArea?: string} = {}) {
+const websiteSectionHints: Record<WebsiteSection, string> = {
+  hero: 'Judul utama, metadata atas, deskripsi & tombol CTA',
+  works: 'Judul section Selected Works & pintasan portofolio',
+  about: 'Headline, pernyataan 3 baris & tombol CV',
+  capabilities: '4 kartu keahlian utama (What I do)',
+  process: 'Judul & 5 langkah cara kerja (How I work)',
+  tools: 'Daftar tools desain, marketing & automasi',
+  contact: 'Headline kontak, WhatsApp & tombol email',
+  footer: 'Tanda tangan, hak cipta & tautan media sosial',
+};
+
+export function SiteManager({initial, initialArea, initialPreview}: {initial?: InitialSite; initialArea?: string; initialPreview?: string} = {}) {
   const notify = useAdminToast();
   const {ask,confirmation}=useConfirm();
   const [content, setContent] = useState<SiteContent | null>(initial?.draft || null),
@@ -70,9 +81,11 @@ export function SiteManager({initial, initialArea}: {initial?: InitialSite; init
       setBusy(false);
     }
   }
+  const loadRef = useRef(load);
+  loadRef.current = load;
   useEffect(() => {
-    if (!initial) load();
-  }, []);
+    if (!initial) loadRef.current();
+  }, [initial]);
   async function save(action: 'save' | 'publish', automatic = false) {
     if (uploadBusy.current || mutationLock.current || !contentRef.current) return false;
     const snapshot = contentRef.current;
@@ -159,16 +172,15 @@ export function SiteManager({initial, initialArea}: {initial?: InitialSite; init
         publishLabel="Terbitkan" offline={!autosave.online} failed={autosave.failed} onPublish={()=>{void save('publish');}}/>}
     </header>
     <nav className="site-editor-nav" aria-label="Ruang editor">
-      {([{id:'website',label:'Website'},{id:'cv',label:'CV'},{id:'settings',label:'Pengaturan'}] as const).map(entry=>
+      {([{id:'website',label:'Website'},{id:'cv',label:'CV'},{id:'settings',label:'Pengaturan & Warna'}] as const).map(entry=>
         <button type="button" key={entry.id} className="wm-button" aria-pressed={area===entry.id} onClick={()=>setArea(entry.id)}>{entry.label}</button>)}
-      {area==='website'&&<AdminLink className="wm-button site-advanced" href="/admintgadink/dashboard/editor/home">Edit layout <ExternalLink size={15} aria-hidden="true"/></AdminLink>}
     </nav>
     {error&&<div className="wm-message wm-error" role="alert">{error}
       <button type="button" className="wm-button" disabled={busy} onClick={async()=>{if(!dirty||await ask('Muat ulang? Editan saat ini akan dibuang.','Muat ulang'))void load();}}>Muat ulang</button>
     </div>}
     {!content&&!error&&<AdminSkeleton/>}
     {content&&area==='website'&&<div className="site-editor-grid">
-      <SiteLivePreview content={content} selected={section} onSelect={selectWebsite}/>
+      <SiteLivePreview content={content} selected={section} onSelect={selectWebsite} initialHtml={initialPreview}/>
       <aside ref={panel} className={'site-editor-panel site-website-panel'+(section?' is-open':'')} aria-label="Edit bagian website"
         onKeyDown={event=>{if(event.key==='Escape'&&section)closeWebsitePanel();}}>
         {section?<><div className="site-panel-heading">
@@ -177,7 +189,16 @@ export function SiteManager({initial, initialArea}: {initial?: InitialSite; init
         </div>
         <fieldset disabled={busy} className="site-editor-fields">{renderFields(section)}
           {section==='works'&&<AdminLink className="wm-button" href="/admintgadink/dashboard/works">Kelola portofolio</AdminLink>}
-        </fieldset></>:<p className="site-empty-panel">Klik bagian di pratinjau untuk mulai edit.</p>}
+        </fieldset></>:<div className="site-section-guide">
+          <h2>Pilih bagian untuk diedit</h2>
+          <p className="site-empty-panel">Pilih dari daftar di bawah atau klik langsung area di pratinjau.</p>
+          <div className="site-section-list">
+            {websiteSections.map(item=><button key={item.id} type="button" className="site-section-item" onClick={()=>selectWebsite(item.id)}>
+              <div><strong>{item.label}</strong><span>{websiteSectionHints[item.id]}</span></div>
+              <ChevronRight size={18} aria-hidden="true"/>
+            </button>)}
+          </div>
+        </div>}
       </aside>
     </div>}
     {content&&area==='cv'&&<div className="site-editor-grid site-cv-grid">
@@ -189,7 +210,7 @@ export function SiteManager({initial, initialArea}: {initial?: InitialSite; init
           setCVPanel(part as CVPanel);
           if(matchMedia('(max-width: 1060px)').matches)cvEditor.current?.scrollIntoView({block:'start'});
         }
-      }}><CVContent site={content} preview/></div>
+      }}><CVContent site={content} preview embedded/></div>
       <section ref={cvEditor} className="site-editor-panel" aria-label="Edit CV">
         <nav className="site-subnav" aria-label="Bagian CV">{(Object.keys(cvPanels) as CVPanel[]).map(key=>
           <button key={key} type="button" className="wm-button" aria-pressed={cvPanel===key} onClick={()=>setCVPanel(key)}>{cvPanels[key]}</button>)}</nav>
@@ -315,6 +336,13 @@ export function SiteManager({initial, initialArea}: {initial?: InitialSite; init
       <fieldset disabled={busy} className="site-editor-fields">
         {settingsPanel==='identity'?renderFields('settings'):<PaletteEditor value={content.palette} onChange={palette=>setContent(old=>old?{...old,palette}:old)}/>}
       </fieldset>
+      <div className="site-advanced-box">
+        <div>
+          <h3>Mode layout lanjutan (opsional)</h3>
+          <p className="wm-editor-note">Gunakan editor visual hanya jika ingin menambah atau menyusun ulang struktur section halaman utama secara bebas.</p>
+        </div>
+        <AdminLink className="wm-button" href="/admintgadink/dashboard/editor/home">Buka editor layout</AdminLink>
+      </div>
     </section>}
   </div>;
 }

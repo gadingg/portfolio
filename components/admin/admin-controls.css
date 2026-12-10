@@ -34,6 +34,14 @@
   border-color:var(--amber);
   color:var(--admin-accent-text);
 }
+.admin-theme .admin-login-submit:disabled,
+.admin-theme .works-manager .wm-button.wm-primary:disabled,
+.admin-theme .visual-editor .visual-publish:disabled {
+  background:var(--surface);
+  border-color:var(--border);
+  color:var(--muted);
+  opacity:.85;
+}
 .admin-shell .wm-button:active:not(:disabled) { transform:translateY(1px); }
 .admin-shell .wm-button:disabled { cursor:wait; }
 .admin-shell .wm-button:disabled:not([aria-busy="true"]) { cursor:default; }

@@ -19,8 +19,8 @@ export function CopyEmailButton({email}:{email:string}) {
   }
   return <>
     <button type="button" className="button contact-copy-email" onClick={copy} disabled={state==='busy'}>
-      {state==='success'?<Check className="icon" aria-hidden="true"/>:<Mail className="icon" aria-hidden="true"/>}
       {state==='success'?'Copied':'Copy email'}
+      {state==='success'?<Check className="icon" aria-hidden="true"/>:<Mail className="icon" aria-hidden="true"/>}
     </button>
     <div className="public-toast-region" aria-live="polite" aria-atomic="true">
       {state==='success'&&<p className="public-toast">Email copied.</p>}

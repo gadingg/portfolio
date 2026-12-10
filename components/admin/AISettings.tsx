@@ -1,9 +1,10 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { KeyRound } from 'lucide-react';
 import { useRegisterAdminDirty } from './AdminChanges';
 import { useConfirm } from './ConfirmDialog';
-import { AdminLink } from './AdminLink';
+import { SettingsDisclosure } from './SettingsDisclosure';
 import { useToastMessage } from './AdminToasts';
 import './works-manager.css';
 import './ai-study.css';
@@ -72,12 +73,15 @@ export function AISettings({ initialStatus }: { initialStatus: Status | null }) 
   return <div className="works-manager cms-manager ai-workspace">
     {confirmation}
     <header className="wm-heading">
-      <h1>Pengaturan AI</h1>
-
+      <div>
+        <h1>Pengaturan AI</h1>
+        <p className="wm-editor-note">Digunakan oleh asisten penulisan studi kasus di editor portofolio.</p>
+      </div>
+      {status && <span className={`ai-status-pill ${status.configured ? 'is-active' : ''}`}>{status.configured ? 'Gemini API aktif' : 'Belum terkonfigurasi'}</span>}
     </header>
     {!status && error && <p className="cms-error" role="alert">{error}</p>}
     {!status ? <button type="button" className="wm-button" disabled={Boolean(busy)} onClick={() => request('load')}>{busy ? 'Memuat…' : 'Coba lagi'}</button> :
-      <section className="ai-settings-panel" aria-label="Gemini API">
+      <section className="ai-settings-panel ai-settings-card" aria-label="Gemini API">
         <fieldset disabled={Boolean(busy)} className="ai-fields">
           <div className="ai-key-field">
             <label htmlFor="gemini-key">Gemini API key</label>
@@ -100,12 +104,14 @@ export function AISettings({ initialStatus }: { initialStatus: Status | null }) 
             <button type="button" className="wm-button" disabled={!canSubmit} onClick={() => request('test')}>{busy === 'test' ? 'Menguji…' : 'Tes koneksi'}</button>
           </div>
         </fieldset>
-        {status.configured && <details>
-          <summary>Kelola API key</summary>
-          <button type="button" className="wm-button" disabled={Boolean(busy)} onClick={async () => {
-            if (await ask('Tambahkan key baru untuk menggunakan Gemini lagi.', 'Hapus key', false, 'Hapus API key?')) void request('delete');
-          }}>Hapus key</button>
-        </details>}
+        {status.configured && <SettingsDisclosure title="Kelola API key" icon={<KeyRound size={18}/>}>
+          <div className="ai-danger-row">
+            <p className="wm-editor-note">Menghapus key akan menonaktifkan asisten AI sampai Anda menambahkan key baru.</p>
+            <button type="button" className="wm-button ai-danger-button" disabled={Boolean(busy)} onClick={async () => {
+              if (await ask('Tambahkan key baru untuk menggunakan Gemini lagi.', 'Hapus key', true, 'Hapus API key?')) void request('delete');
+            }}>Hapus API key</button>
+          </div>
+        </SettingsDisclosure>}
         {!status.configured && <a className="ai-inline-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Buat key di Google AI Studio</a>}
       </section>}
   </div>;

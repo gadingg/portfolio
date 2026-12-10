@@ -11,4 +11,11 @@
 .ai-current-copy { margin:12px 0; padding:12px 14px; background:var(--surface); border-radius:8px; }
 .ai-current-copy p { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:6px; }
 .ai-key-field label small { color:var(--muted); font-weight:400; }
+.ai-settings-card{padding:24px;border:1px solid var(--border);border-radius:16px;background:var(--admin-card)}
+.ai-status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.ai-status-pill.is-active{border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.1);color:#6ee7b7}
+.ai-status-pill.is-active::before{content:"";width:7px;height:7px;border-radius:50%;background:#34d399}
+.ai-danger-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.ai-danger-button{border-color:rgba(248,113,113,.45) !important;color:#fca5a5 !important;background:rgba(248,113,113,.08) !important}
+.ai-danger-button:hover{background:rgba(248,113,113,.16) !important;border-color:#fca5a5 !important}
 .ai-field-tools{display:flex;align-items:center;gap:8px;flex-shrink:0}.ai-readable-copy{white-space:pre-line;font-size:15px;line-height:1.8;color:var(--ink);max-width:65ch;margin:8px 0 24px}.ai-story-section>summary{min-height:48px;padding-block:12px;cursor:pointer;font-size:17px;font-weight:600;line-height:1.5}.ai-story-section .ai-result-field{margin-top:20px}.ai-section-action{display:flex;justify-content:flex-end;margin-top:12px}.ai-workspace .ai-review-actions{position:sticky;top:12px;z-index:3;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0 16px;background:var(--admin-bg,#0c1016);margin-bottom:20px}.ai-workspace details.ai-story-section{margin-top:8px;padding-top:4px}.ai-workspace .ai-result-field .ai-field-heading{align-items:center}@media(max-width:600px){.ai-workspace .ai-review-actions{top:66px}.ai-review-actions>.wm-button{width:100%}.ai-field-tools .wm-button{padding:8px}.ai-readable-copy{font-size:14px}}

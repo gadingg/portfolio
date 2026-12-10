@@ -28,7 +28,7 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
   const tabs=useRef<HTMLDivElement>(null);
   function selectTab(next:string){setTab(next);const screen=tabs.current?.closest<HTMLElement>('.wm-editor-screen');if(screen&&tabs.current){screen.scrollTo({top:Math.max(0,tabs.current.offsetTop-100),behavior:'instant'});}}
 
-  useEffect(()=>{const key=Object.keys(errors)[0];if(!key)return;setTab(/^caseStudy\.(problem|solution|impact)/.test(key)?'par':/^caseStudy\.|^designImages|^imageAlt/.test(key)||(key==='url'&&item.kind!=='video')?'gallery':'basic');},[errors,item.kind]);
+  useEffect(()=>{const key=Object.keys(errors)[0];if(!key)return;setTab(/^caseStudy\.(problem|solution|impact|blocks)/.test(key)?'par':/^caseStudy\.|^designImages|^imageAlt/.test(key)||(key==='url'&&item.kind!=='video')?'gallery':'basic');},[errors,item.kind]);
   function error(path: string) {return errors[path] ? <small id={`work-error-${path}`} className="work-field-error">{errors[path]}</small> : null;}
   function attrs(path: string) {return {'data-work-field':path, 'aria-invalid':!!errors[path], 'aria-describedby':errors[path] ? `work-error-${path}` : undefined};}
   const summary = item.kind === 'webapp' ? 'Ringkasan proyek' : 'Keterangan (opsional)';
@@ -51,12 +51,20 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
       </div>
       <div hidden={tab!=='par'} className="work-editor-fields">
       {study && <section className="work-editor-story" aria-labelledby="work-story-title">
-        <h2 id="work-story-title">Ringkasan studi kasus</h2><InlineStudyAssistant item={item} disabled={disabled} onChange={onChange}/>
+        <div className="work-story-header"><h2 id="work-story-title">Ringkasan studi kasus</h2><InlineStudyAssistant item={item} disabled={disabled} onChange={onChange}/></div>
         {(['problem','solution','impact'] as const).map((key, index) => <label key={key}>{['Problem','Approach','Result'][index]}
           <textarea {...attrs(`caseStudy.${key}`)} rows={3} maxLength={12000} value={study[key]} onChange={event => onChange({caseStudy:{...study,[key]:event.target.value}})}/>
           {error(`caseStudy.${key}`)}
         </label>)}
       </section>}
+      {study && <SettingsDisclosure title="Cerita & screenshot" icon={<ImageIcon size={20}/>} defaultOpen>
+        <div className="work-editor-fields" data-work-field="caseStudy.blocks">
+          {study.layout ? <><CaseLayoutText layout={study.layout} disabled={disabled} onChange={layout => onChange({caseStudy:{...study,layout}})}/>
+            <CaseLayoutImages layout={study.layout} disabled={disabled} onBusyChange={onBusyChange} onChange={layout => onChange({caseStudy:{...study,layout}})}/></>
+            : <BlockEditor blocks={study.blocks} disabled={disabled} onBusyChange={onBusyChange} onChange={blocks => onChange({caseStudy:{...study,blocks}})}/>}
+          {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.blocks')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}
+        </div>
+      </SettingsDisclosure>}
       </div>
       <div hidden={tab!=='gallery'} className="work-editor-fields">
       {item.kind==='design'&&<div data-work-field="designImages"><DesignImagesEditor item={item} disabled={disabled} onBusyChange={onBusyChange} onChange={onChange}/>
@@ -67,17 +75,9 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
         </div>
       </SettingsDisclosure>}
       {item.kind === 'webapp' && !study && <label>Link aplikasi<input {...attrs('url')} inputMode="url" value={item.url} onChange={event => onChange({url:event.target.value})}/>{error('url')}</label>}
-      {study && <SettingsDisclosure title="Link aplikasi" icon={<LinkIcon size={20}/>}>
+      {study && <SettingsDisclosure title="Link aplikasi" icon={<LinkIcon size={20}/>} defaultOpen>
         <div data-work-field="caseStudy.appLinks"><CaseAppLinksEditor study={study} onChange={appLinks => onChange({caseStudy:{...study,appUrl:appLinks[0]?.url || '',appLinks}})}/>
           {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.app')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}
-        </div>
-      </SettingsDisclosure>}
-      {study && <SettingsDisclosure title="Cerita & screenshot" icon={<ImageIcon size={20}/>} defaultOpen>
-        <div className="work-editor-fields" data-work-field="caseStudy.blocks">
-          {study.layout ? <><CaseLayoutText layout={study.layout} disabled={disabled} onChange={layout => onChange({caseStudy:{...study,layout}})}/>
-            <CaseLayoutImages layout={study.layout} disabled={disabled} onBusyChange={onBusyChange} onChange={layout => onChange({caseStudy:{...study,layout}})}/></>
-            : <BlockEditor blocks={study.blocks} disabled={disabled} onBusyChange={onBusyChange} onChange={blocks => onChange({caseStudy:{...study,blocks}})}/>}
-          {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.blocks')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}
         </div>
       </SettingsDisclosure>}
       {study && <div data-work-field="caseStudy.motion"><CaseMotionEditor study={study} disabled={disabled} onBusyChange={onBusyChange} onChange={motion => onChange({caseStudy:{...study,motion}})}/>

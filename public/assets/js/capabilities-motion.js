@@ -16,10 +16,10 @@
         const from=(selector,vars,at)=>{const target=card.querySelectorAll(selector);if(target.length)tl.from(target,vars,at);};
         const to=(selector,vars,at)=>{const target=card.querySelectorAll(selector);if(target.length)tl.to(target,vars,at);};
         if(card.matches('.about-layout')){
-          from('.about-heading h2',{y:24,opacity:.6,duration:.85},0);
-          from('.about-action-line',{x:22,opacity:.45,duration:.7,stagger:.12},.2);
-          from('.about-work-poster',{y:36,rotation:'-=5',opacity:.4,duration:1},.1);
-          from('.about-work-app',{x:40,y:26,rotation:'+=5',opacity:.4,duration:1},.35);
+          from('.about-heading h2',{y:12,opacity:.88,duration:.55},0);
+          from('.about-action-line',{x:10,opacity:.88,duration:.5,stagger:.08},.1);
+          from('.about-work-poster',{y:16,rotation:'-=2',opacity:.88,duration:.65},.08);
+          from('.about-work-app',{x:16,y:12,rotation:'+=2',opacity:.88,duration:.65},.18);
         }else if(card.matches('.capability-strategy')){
           from('.strategy-idea',{x:-28,y:20,rotation:'-=12',opacity:.4},0);
           from('.strategy-cursor',{x:40,y:30,rotation:'+=10',opacity:.4},.2);

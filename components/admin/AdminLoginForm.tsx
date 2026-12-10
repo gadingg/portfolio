@@ -13,7 +13,11 @@ export function AdminLoginForm() {
   const emailRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  useEffect(() => emailRef.current?.focus(), []);
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches) {
+      emailRef.current?.focus();
+    }
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -49,6 +53,9 @@ export function AdminLoginForm() {
           id="admin-email"
           name="email"
           type="email"
+          inputMode="email"
+          spellCheck={false}
+          placeholder="admin@gadingutama.dev"
           autoComplete="username"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
@@ -60,6 +67,7 @@ export function AdminLoginForm() {
           id="admin-password"
           name="password"
           type={showPassword ? 'text' : 'password'}
+          placeholder="Masukkan password…"
           autoComplete="current-password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}

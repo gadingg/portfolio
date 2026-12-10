@@ -278,7 +278,8 @@
     const card=node('article',`work-card work-card-${item.kind}`);
     const app=item.kind==='webapp',href=safeURL(item.caseStudy?`/work/${item.caseStudy.slug}`:item.url);
     const destination=item.demo?'Preview':item.caseStudy||item.url.startsWith('/work/')?'View case study':'Open app';
-    const compact=headingTag==='h3';
+    const compact=headingTag==='h3'||headingTag==='h2';
+    const kindLabels={webapp:'Web App',design:'Visual Design',video:'Branding & Video'};
     const unit=app?node(href?'a':'button','work-card-link'):compact?node('div','work-card-link work-card-interactive'):card;
     const video=item.kind==='video'?videoAction(item):null;
     const media=node(app?'span':video?.kind==='instagram'?'a':'button',`work-media work-art-${item.artwork||'sample'}`);
@@ -301,6 +302,7 @@
       media.addEventListener('click',()=>{imageItems=designArtwork(siblings);openDialog(media,item.title);modal.dataset.mode='design';showDesign(imageItems.findIndex(work=>work.id===item.id));});
     }
     unit.append(media);
+    if(compact&&kindLabels[item.kind])unit.append(node('span',`work-kind-badge work-kind-${item.kind}`,kindLabels[item.kind]));
     if(item.kind!=='video'||compact){
       const heading=node(app&&!href?'span':headingTag,'work-card-title');
       if(app&&!href){heading.setAttribute('role','heading');heading.setAttribute('aria-level',headingTag.slice(1));}
@@ -408,6 +410,7 @@
       groups.forEach(group=>{group.querySelectorAll('.works-recovery').forEach(node=>node.hidden=true);const list=group.querySelector('[data-works-list]');
         const homeGroup=!!group.dataset.homepageLimit;
         const kind=filters&&(group.dataset.collection||homeGroup)?filterKind:group.dataset.workKind;
+        group.dataset.activeKind=kind;
         group.hidden=!!filters&&!group.dataset.collection&&!homeGroup&&filterKind!=='all'&&filterKind!==kind;
         if(exploring)group.dataset.workFiltered='true';
         let items=eligible.filter(item=>(kind==='all'||item.kind===kind)&&(!filters||matchesSearch(item)));
