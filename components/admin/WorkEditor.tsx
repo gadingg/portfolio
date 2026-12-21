@@ -6,7 +6,7 @@ import {workKinds, workLabels, setCaseStudyEnabled, type WorkItem, type WorkKind
 import {homepageWorks, setHomepageFeatured} from '@/lib/homepage-works';
 import {workReadiness} from '@/lib/work-readiness';
 import type {WorkEditorErrors} from '@/lib/work-editor';
-import {FileDrop} from './FileDrop';
+import {FileDrop, type UploadedMedia} from './FileDrop';
 import {VideoSourceEditor} from './VideoSourceEditor';
 import {SettingsDisclosure} from './SettingsDisclosure';
 import {BlockEditor} from './BlockEditor';
@@ -18,9 +18,11 @@ import {AdminLink} from './AdminLink';
 import {DesignImagesEditor} from './DesignImagesEditor';
 import './work-editor.css';
 
-export function WorkEditor({item, items, disabled, errors, onChange, onKindChange, onBusyChange, onOpenVisual}: {
+export function WorkEditor({item, items, disabled, errors, onChange, onKindChange, onBusyChange, onOpenVisual, onNewMedia, batchActive = false}: {
   item: WorkItem; items: WorkItem[]; disabled: boolean; errors: WorkEditorErrors;
   onChange: (patch: Partial<WorkItem>) => void; onKindChange: (kind: WorkKind) => Promise<void>;
+  onNewMedia?: (files: UploadedMedia[], isBatch: boolean) => void;
+  batchActive?: boolean;
   onBusyChange: (busy: boolean) => void; onOpenVisual: () => void;
 }) {
   const study = item.caseStudy;
@@ -28,26 +30,38 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
   const tabs=useRef<HTMLDivElement>(null);
   function selectTab(next:string){setTab(next);const screen=tabs.current?.closest<HTMLElement>('.wm-editor-screen');if(screen&&tabs.current){screen.scrollTo({top:Math.max(0,tabs.current.offsetTop-100),behavior:'instant'});}}
 
-  useEffect(()=>{const key=Object.keys(errors)[0];if(!key)return;setTab(/^caseStudy\.(problem|solution|impact|blocks)/.test(key)?'par':/^caseStudy\.|^designImages|^imageAlt/.test(key)||(key==='url'&&item.kind!=='video')?'gallery':'basic');},[errors,item.kind]);
+  useEffect(()=>{const key=Object.keys(errors)[0];if(!key)return;setTab(/^caseStudy\.(problem|solution|impact|blocks)/.test(key)?'par':(/^caseStudy\.|^designImages|^imageAlt/.test(key) && !/^caseStudy\.app/.test(key)) || (key === 'url' && item.kind === 'design')?'gallery':'basic');},[errors,item.kind]);
   function error(path: string) {return errors[path] ? <small id={`work-error-${path}`} className="work-field-error">{errors[path]}</small> : null;}
   function attrs(path: string) {return {'data-work-field':path, 'aria-invalid':!!errors[path], 'aria-describedby':errors[path] ? `work-error-${path}` : undefined};}
   const summary = item.kind === 'webapp' ? 'Ringkasan proyek' : 'Keterangan (opsional)';
   const description = <label>{summary}<textarea {...attrs('description')} rows={3} maxLength={500} value={item.description} onChange={event => onChange({description:event.target.value})}/>{error('description')}</label>;
   return <div className={`work-editor work-editor--${item.kind}`}>
-    <div ref={tabs} className="editor-tabs" role="group" aria-label="Bagian editor">{[['basic',item.kind==='video'?'Video & thumbnail':'Info & cover'],['par','Studi kasus'],['gallery',item.kind==='video'?'Pengaturan':'Galeri & link']].filter(([key])=>key!=='par'||!!study).map(([key,label])=><button type="button" className="wm-button" aria-pressed={tab===key} key={key} onClick={()=>selectTab(key)}>{label}</button>)}</div>
+    <div hidden={batchActive} ref={tabs} className="editor-tabs" role="group" aria-label="Bagian editor">{[['basic',item.kind==='video'?'Video':'Proyek'],['par','Studi kasus'],['gallery',item.kind==='design'?'Galeri & pengaturan':'Lanjutan']].filter(([key])=>key!=='par'||!!study).map(([key,label])=><button type="button" className="wm-button" aria-pressed={tab===key} key={key} onClick={()=>selectTab(key)}>{label}</button>)}</div>
     <fieldset className="work-editor-fields" disabled={disabled}>
       <legend className="wm-sr-only">Editor portofolio</legend>
       <div hidden={tab!=='basic'} className="work-editor-fields">
-      <label>Judul<input {...attrs('title')} value={item.title} maxLength={140} onChange={event => onChange({title:event.target.value})}/>{error('title')}</label>
-      {item.kind === 'webapp' && description}
+      {item.kind === 'video' && <VideoSourceEditor item={item} disabled={disabled} errors={errors} onBusyChange={onBusyChange} onChange={onChange}
+        onNewMedia={onNewMedia} batchActive={batchActive} references={items.flatMap(work => work.videoFile ? [{url:work.videoFile, title:work.title, cover:work.image}] : [])}/>}
+      {!batchActive && <label>Judul<input {...attrs('title')} value={item.title} placeholder={item.kind === 'video' ? 'Judul video' : 'Judul proyek'} maxLength={140} onChange={event => onChange({title:event.target.value})}/>{error('title')}</label>}
+      {item.kind === 'webapp' && <>
+        <fieldset className="video-source-choice">
+          <legend>Jenis halaman</legend>
+          <label><input type="radio" name="webapp-page" checked={!study} onChange={() => onChange(setCaseStudyEnabled(item,false))}/>Tautan saja</label>
+          <label><input type="radio" name="webapp-page" checked={!!study} onChange={() => onChange(setCaseStudyEnabled(item,true))}/>Studi kasus</label>
+        </fieldset>
+        {!study && <label>Link aplikasi<input {...attrs('url')} inputMode="url" value={item.url} onChange={event => onChange({url:event.target.value})}/>{error('url')}</label>}
+        {study && <div data-work-field="caseStudy.appLinks"><CaseAppLinksEditor study={study} onChange={appLinks => onChange({caseStudy:{...study,appUrl:appLinks[0]?.url || '',appLinks}})}/>
+          {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.app')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}
+        </div>}
+        {description}
+      </>}
       {item.kind !== 'video' && <section className="work-editor-media" data-work-field="image" aria-label={item.kind === 'design' ? 'Gambar desain' : 'Cover proyek'}>
         <h2>{item.kind === 'design' ? 'Gambar desain' : 'Cover proyek'}</h2>
-        <FileDrop picker previewSrc={item.image} previewAlt={item.imageAlt || item.title}
-          uploadLabel={item.image ? 'Ganti gambar' : 'Tambah gambar'} disabled={disabled} onBusyChange={onBusyChange}
+        <FileDrop picker prominent={!item.image} multiple={!!onNewMedia} onBatchUploaded={onNewMedia} previewSrc={item.image} previewAlt={item.imageAlt || item.title}
+          uploadLabel={item.image ? 'Ganti gambar' : batchActive ? 'Tambah file' : 'Pilih gambar'} disabled={disabled} onBusyChange={onBusyChange}
           onUploaded={files => onChange({image:files[0].url})}/>
         {error('image')}
       </section>}
-      {item.kind === 'video' && <VideoSourceEditor item={item} disabled={disabled} errors={errors} onBusyChange={onBusyChange} onChange={onChange}/>}
       </div>
       <div hidden={tab!=='par'} className="work-editor-fields">
       {study && <section className="work-editor-story" aria-labelledby="work-story-title">
@@ -74,12 +88,6 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
           {item.kind === 'design' && <label>Link proyek (opsional)<input {...attrs('url')} inputMode="url" value={item.url} onChange={event => onChange({url:event.target.value})}/>{error('url')}</label>}
         </div>
       </SettingsDisclosure>}
-      {item.kind === 'webapp' && !study && <label>Link aplikasi<input {...attrs('url')} inputMode="url" value={item.url} onChange={event => onChange({url:event.target.value})}/>{error('url')}</label>}
-      {study && <SettingsDisclosure title="Link aplikasi" icon={<LinkIcon size={20}/>} defaultOpen>
-        <div data-work-field="caseStudy.appLinks"><CaseAppLinksEditor study={study} onChange={appLinks => onChange({caseStudy:{...study,appUrl:appLinks[0]?.url || '',appLinks}})}/>
-          {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.app')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}
-        </div>
-      </SettingsDisclosure>}
       {study && <div data-work-field="caseStudy.motion"><CaseMotionEditor study={study} disabled={disabled} onBusyChange={onBusyChange} onChange={motion => onChange({caseStudy:{...study,motion}})}/>
         {Object.entries(errors).filter(([key]) => key.startsWith('caseStudy.motion')).map(([key,text]) => <small className="work-field-error" key={key}>{text}</small>)}</div>}
       {study && <SettingsDisclosure title="Edit layout & bantuan AI" icon={<FileText size={20}/>}>
@@ -98,8 +106,7 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
           <label>Jenis portofolio<select value={item.kind} onChange={event => void onKindChange(event.target.value as WorkKind)}>
             {workKinds.map(kind => <option key={kind} value={kind}>{workLabels[kind]}</option>)}
           </select></label>
-          {item.kind === 'webapp' && <><label className="wm-check"><input type="checkbox" checked={!!study} onChange={event => onChange(setCaseStudyEnabled(item,event.target.checked))}/>Halaman studi kasus</label>
-            <label className="wm-check"><input type="checkbox" checked={homepageWorks(items).some(work => work.id === item.id)}
+          {item.kind === 'webapp' && <><label className="wm-check"><input type="checkbox" checked={homepageWorks(items).some(work => work.id === item.id)}
               disabled={disabled || !item.published || !!workReadiness(item) || (!homepageWorks(items).some(work=>work.id===item.id)&&homepageWorks(items).length>=3)}
               onChange={event => onChange(setHomepageFeatured(items,item.id,event.target.checked).find(work=>work.id===item.id) || {})}/>Pilihan homepage ({homepageWorks(items).length}/3)</label>
           </>}

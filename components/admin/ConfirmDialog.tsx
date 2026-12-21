@@ -12,7 +12,7 @@ export function useConfirm(){
   useEffect(()=>{if(request&&!dialog.current?.open){dialog.current?.showModal();cancel.current?.focus();}},[request]);
   useEffect(()=>()=>{resolve.current?.(false);resolve.current=null;},[]);
   const confirmation=<dialog ref={dialog} className="cms-confirm" aria-labelledby={`${id}-title`} aria-describedby={`${id}-message`} onCancel={event=>{event.preventDefault();finish(false);}} onClick={event=>{if(event.target===dialog.current)finish(false);}}>
-    <h2 id={`${id}-title`}>{request?.title}</h2><p id={`${id}-message`}>{request?.message}</p><div><button ref={cancel} type="button" onClick={()=>finish(false)}>Batal</button><button type="button" className={`cms-confirm-action${request?.destructive?' cms-confirm-danger':''}`} onClick={()=>finish(true)}>{request?.label||'Hapus'}</button></div>
+    <h2 id={`${id}-title`}>{request?.title}</h2><p id={`${id}-message`}>{request?.message}</p><div><button ref={cancel} type="button" onClick={()=>finish(false)}>{request?.label === 'Buang perubahan' ? 'Lanjut edit' : 'Batal'}</button><button type="button" className={`cms-confirm-action${request?.destructive?' cms-confirm-danger':''}`} onClick={()=>finish(true)}>{request?.label||'Hapus'}</button></div>
   </dialog>;
   return {ask,confirmation};
 }

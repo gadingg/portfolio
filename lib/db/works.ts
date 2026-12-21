@@ -11,7 +11,7 @@ import {
   projectPresentations,
   shouldUseBriefArtwork,
 } from '@/lib/project-presentation';
-import { WorksSchema, publicWork, setWorkKind, type WorkItem } from '@/lib/works';
+import { WorksDraftSchema, WorksSchema, publicWork, setWorkKind, type WorkItem } from '@/lib/works';
 import { readCMS, readPublishedCMS, writeCMS, CMSConflict } from './cms';
 import type { Project } from '@/types/portfolio';
 import { applyRequestedWorks } from '@/lib/work-content-update';
@@ -20,7 +20,7 @@ import { normalizeWorkSlugs } from '@/lib/work-slugs';
 import { cleanPlaceholderCopy } from '@/lib/placeholder-copy';
 import { isReadyWork, presentWork } from '@/lib/work-readiness';
 import { withWorkEvidence } from '@/lib/work-evidence';
-import { publishOneWork } from '@/lib/work-publication';
+import { collectionPublication, publishOneWork } from '@/lib/work-publication';
 import { refineWorkCopy } from '@/lib/public-copy';
 import { syncCaseIdentity } from '@/lib/case-layout';
 import { moveWorkToTrash, restoreTrashedWork, type WorksCollection } from '@/lib/work-trash';
@@ -296,11 +296,12 @@ export async function changeWorks(body: {
   action: 'save' | 'publish' | 'order';
   ids?: string[];
   workId?: string;
+  append?: boolean;
 }) {
   const current = await getWorksDocument();
   if (body.revision !== current.revision) throw new CMSConflict();
   if (body.items?.some(item => current.draft.trash?.some(entry => entry.id === item.id))) throw new CMSConflict();
-  if (body.workId && body.action !== 'publish') throw new Error('Pilih publikasi portfolio untuk menggunakan target karya.');
+  if (body.workId && body.action === 'order') throw new Error('Pilih publikasi portfolio untuk menggunakan target karya.');
   if (body.action === 'order') {
     const ids = body.ids || [];
     if (
@@ -314,15 +315,17 @@ export async function changeWorks(body: {
     return writeCMS<WorksCollection>(
       'works',
       current,
-      { items: orderedItems(current.draft.items, ids) },
+      { ...current.draft, items: orderedItems(current.draft.items, ids) },
       current.published,
     );
   }
   const selected = body.workId ? body.items?.find(item => item.id === body.workId) : undefined;
-  if (body.workId && (body.action !== 'publish' || !selected)) throw new Error('Portfolio yang akan dipublikasikan tidak valid.');
+  if (body.workId && !selected) throw new Error('Portfolio yang akan dipublikasikan tidak valid.');
   const inputItems = selected ? current.draft.items.some(item => item.id === selected.id)
     ? current.draft.items.map(item => item.id === selected.id ? selected : item)
-    : [...current.draft.items, selected] : body.items || current.draft.items;
+    : [...current.draft.items, selected] : body.append && body.action === 'save'
+      ? [...current.draft.items, ...(body.items || []).filter(item => !current.draft.items.some(previous => previous.id === item.id))]
+      : body.items || current.draft.items;
   const draft = {
     items: inputItems.map((item) => {
       const previous=current.draft.items.find(value=>value.id===item.id);
@@ -340,12 +343,12 @@ export async function changeWorks(body: {
       item.aliases=[...new Set([...(previous.aliases||[]),...(item.aliases||[]),previous.caseStudy.slug])].filter(slug=>slug!==item.caseStudy!.slug);
     }
   }
-  const stamped = { items: stampWorkUpdates(current.draft.items, draft.items, new Date().toISOString()) };
+  const stamped = { ...current.draft, items: WorksDraftSchema.parse({items: stampWorkUpdates(current.draft.items, draft.items, new Date().toISOString())}).items };
   return writeCMS<WorksCollection>(
     'works',
     current,
     stamped,
-    body.action === 'publish' ? body.workId ? publishOneWork(stamped.items, current.published.items, body.workId) : WorksSchema.parse(stamped) : current.published,
+    body.action === 'publish' ? body.workId ? publishOneWork(stamped.items, current.published.items, body.workId) : { ...current.published, ...WorksSchema.parse({items: collectionPublication(stamped.items, current.published.items)}) } : current.published,
   );
 }
 export async function changeWorkTrash(input: {action: 'move' | 'restore'; id: string; revision: number; item?: WorkItem}) {

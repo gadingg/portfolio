@@ -83,6 +83,7 @@ export async function GET(request: NextRequest) {
             .map((file) => ({
               id: `${bucket}/${prefix}/${file.name}`,
               name: file.name,
+              originalName: typeof file.metadata?.originalName === 'string' ? file.metadata.originalName.slice(0,250) : undefined,
               url:bucket===cmsMediaBucket?`/api/media/${prefix}/${file.name}`:storage.getPublicUrl(`${prefix}/${file.name}`).data.publicUrl,
               type: file.metadata?.mimetype || '',
               created_at: file.created_at,
@@ -147,6 +148,7 @@ export async function POST(request: NextRequest) {
     const { error } = await storage.upload(storage_path, bytes, {
       contentType: file.type,
       upsert: false,
+      metadata: {originalName:file.name.slice(0,250)},
     });
     if (error) throw error;
     return NextResponse.json({

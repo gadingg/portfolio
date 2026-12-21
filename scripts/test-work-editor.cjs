@@ -41,12 +41,13 @@ test('each portfolio type has a focused primary form and moves settings out of t
     }
   }
 });
-test('video editor renders exactly its active source and keeps raw file links inside the media picker',()=>{
+test('video editor renders exactly its active source and offers the direct file link outside the media library',()=>{
   let $=render(work('video',{videoSource:'instagram',url:'https://www.instagram.com/reel/real/',videoFile:'/api/media/works/old.mp4'}));
   assert.equal($('video').length,0);assert.equal($('[data-work-field=url]').length,1);
   $=render(work('video',{videoSource:'file',videoFile:'/api/media/works/active.mp4'}));
   assert.equal($('video').length,1);assert.equal($('[data-work-field=url]').length,0);
-  assert.equal($('.cms-picker-link').closest('dialog').length,1);
+  assert.equal($('.cms-picker-link summary').text(),'Tempel link file');
+  assert.equal($('.cms-picker-link').closest('dialog').length,0);
   assert.equal($('button').filter((_,element)=>$(element).text()==='Jadikan thumbnail').length,1);
 });
 test('disabled video demos expose only their enable control, preserving configuration for reactivation',()=>{
@@ -85,7 +86,7 @@ test('editor tabs expose the relevant fields and category changes delegate to th
   field(activePanel(tree),'title').props.onChange({target:{value:'New title'}});
   tree=selectTab(tree,'Studi kasus');
   field(activePanel(tree),'caseStudy.problem').props.onChange({target:{value:'New problem'}});
-  tree=selectTab(tree,'Galeri & link');
+  tree=selectTab(tree,'Lanjutan');
   nodes(activePanel(tree)).find(el=>el.type==='select').props.onChange({target:{value:'design'}});
   assert.deepEqual(patches[0],{title:'New title'});
   assert.equal(patches[1].caseStudy.problem,'New problem');assert.equal(patches[1].caseStudy.solution,'Solution');

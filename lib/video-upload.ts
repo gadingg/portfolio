@@ -38,7 +38,7 @@ export async function uploadPortfolioVideo(file:File, onProgress?:(percent:numbe
         upload.upload.onprogress=event=>{if(event.lengthComputable)onProgress?.(Math.round(event.loaded/event.total*100));};
         upload.onload=()=>upload.status>=200&&upload.status<300||upload.status===409?resolve():reject(Error('Video gagal diunggah. Coba lagi.'));
         upload.onerror=upload.ontimeout=()=>reject(Error('Koneksi upload terputus. Coba lagi.'));
-        const form=new FormData();form.append('cacheControl','3600');form.append('',file);upload.send(form);
+        const form=new FormData();form.append('cacheControl','3600');form.append('metadata',JSON.stringify({originalName:file.name.slice(0,250)}));form.append('',file);upload.send(form);
       });
       break;
     }catch(error){if(attempt===1)throw error;onProgress?.(0);}

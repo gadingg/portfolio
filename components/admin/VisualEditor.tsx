@@ -38,7 +38,7 @@ export function VisualEditor({target}:{target:string}){
   const [tab,setTab]=useState('sections'),[title,setTitle]=useState('Editor konten'),[status,setStatus]=useState('Memuat halaman…'),[error,setError]=useState(''),[ready,setReady]=useState(false),[dirty,setDirty]=useState(false),[busy,setBusy]=useState(false),[uploading,setUploading]=useState(false),[device,setDevice]=useState('Desktop'),[preview,setPreview]=useState(false),[panelOpen,setPanelOpen]=useState(false);
   const [selection,setSelection]=useState<SelectionData|null>(null),[sections,setSections]=useState<Component[]>([]),[activeSection,setActiveSection]=useState<Component|null>(null),[action,setAction]=useState('');
   const [layoutValue,setLayoutValue]=useState(''),[savedLayout,setSavedLayout]=useState(''),[visualRevision,setVisualRevision]=useState<number|null>(null);
-  const autosave=useManualSave({value:layoutValue,baseline:savedLayout,revision:visualRevision,error,busy,saving:busy&&action==='save',save:()=>save('publish')});
+  const autosave=useManualSave({value:layoutValue,baseline:savedLayout,revision:visualRevision,error,busy,saving:busy&&action==='save',save:()=>save('save')});
   function sync(ed:Editor){
     setCanUndo(ed.UndoManager.hasUndo());setCanRedo(ed.UndoManager.hasRedo());
     setSections(pageSections(ed));
@@ -195,6 +195,13 @@ export function VisualEditor({target}:{target:string}){
   }
   const sectionIndex=activeSection?sections.indexOf(activeSection):-1;
   const publicationCopy=meta.current?.publicationCopy;
+  const retryDraft = autosave.failed && action === 'save';
+  const savePrivately = retryDraft || publicationCopy?.showPublish === false;
+  const primaryAction = savePrivately ? 'save' : 'publish';
+  const primaryLabel = retryDraft ? 'Coba simpan draf'
+    : savePrivately ? 'Simpan draf'
+    : autosave.failed ? 'Coba terbitkan'
+    : publicationCopy?.publishLabel?.includes('Sembunyikan') ? 'Simpan & sembunyikan' : 'Simpan & terbitkan';
   return <div className={`visual-editor ${preview?'visual-preview':''} ${panelOpen?'visual-panel-open':''}`}>
     {confirmation}
     {publicationReview}
@@ -209,7 +216,12 @@ export function VisualEditor({target}:{target:string}){
       <button type="button" className="visual-panel-toggle" aria-label="Panel editor" aria-expanded={panelOpen} onClick={()=>setPanelOpen(!panelOpen)} disabled={preview}><SlidersHorizontal size={18}/><span>Panel</span></button>
       <button type="button" aria-label={preview?'Kembali edit':'Preview halaman'} title={preview?'Kembali edit':'Preview halaman'} aria-pressed={preview} onClick={()=>{const ed=editor.current;if(preview)ed?.stopCommand('preview');else ed?.runCommand('preview');setPreview(!preview);}} disabled={!ready||busy}><Eye size={18}/></button>
 
-      {(dirty||unpublished||autosave.failed||(busy&&action==='publish'))&&<button type="button" className="visual-publish" aria-label={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} aria-busy={busy&&action==='publish'} disabled={!ready||!autosave.online||!publicationState(dirty,unpublished,busy||uploading).canPublish} onClick={()=>save('publish')}><AdminActionLabel pending={busy&&action==='publish'} idle={autosave.failed?'Coba simpan lagi':publicationCopy?.publishLabel?.includes('Sembunyikan')?'Simpan & Sembunyikan':publicationCopy?.showPublish===false?'Simpan Perubahan':'Simpan & Terbitkan'} busy={publicationCopy?.busyLabel||'Menerbitkan…'}/></button>}
+      {(dirty || (!savePrivately && unpublished) || autosave.failed || busy) && <button type="button" className="visual-publish"
+        aria-label={primaryLabel} aria-busy={busy && action === primaryAction}
+        disabled={!ready || !autosave.online || busy || uploading || (!autosave.failed && !publicationState(dirty,unpublished,false).canPublish)}
+        onClick={() => save(primaryAction)}>
+        <AdminActionLabel pending={busy && action === primaryAction} idle={primaryLabel} busy={savePrivately ? 'Menyimpan…' : publicationCopy?.busyLabel || 'Menerbitkan…'}/>
+      </button>}
     </header>
     {target==='home'&&ready&&hasUnpublishedPortfolio&&<div className="visual-draft-context"><AdminLink href="/admintgadink/dashboard/works">Cek draft portofolio</AdminLink></div>}
     {error&&<div role="alert" className="visual-error">{error}{!ready?<button type="button" onClick={()=>window.location.reload()}>Coba lagi</button>:<button type="button" onClick={()=>setError('')} aria-label="Tutup pesan">Tutup</button>}</div>}

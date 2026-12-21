@@ -7,6 +7,8 @@ import { FileDrop } from './FileDrop';
 import { SortableList } from './SortableList';
 import { useConfirm } from './ConfirmDialog';
 import './works-manager.css';
+import { usePublishReview } from './PublishReview';
+import { summarizeSite } from '@/lib/publish-summary';
 import { PublicationBar } from './PublicationBar';
 import { draftSaveMessage } from '@/lib/draft-backup';
 import { useManualSave } from './useManualSave';
@@ -49,6 +51,8 @@ export function SiteManager({initial, initialArea, initialPreview}: {initial?: I
   const panel=useRef<HTMLElement>(null);
   const cvEditor=useRef<HTMLElement>(null);
   const [operation, setOperation] = useState<'save' | 'publish' | null>(null);
+  const [failedAction, setFailedAction] = useState<'save' | 'publish' | null>(null);
+  const {review, publicationReview} = usePublishReview();
   useToastMessage(notice);
   useToastMessage(error,'error');
   const dirty = !!content && JSON.stringify(content) !== saved;
@@ -59,7 +63,7 @@ export function SiteManager({initial, initialArea, initialPreview}: {initial?: I
   const contentRef = useRef(content);
   revisionRef.current = revision; contentRef.current = content;
   const autosave = useManualSave({ value: JSON.stringify(content), baseline: saved, revision,
-    error, busy, saving: operation === 'save', save: () => save('publish') });
+    error, busy, saving: operation === 'save', save: () => save('save') });
   function adopt(data: any, snapshot?: string) {
     setContent(current => snapshot && JSON.stringify(current) !== snapshot ? current : data.draft);
     setSaved(JSON.stringify(data.draft));
@@ -92,6 +96,8 @@ export function SiteManager({initial, initialArea, initialPreview}: {initial?: I
     mutationLock.current = true; setOperation(action); setBusy(true); setError('');
     if (!automatic) setNotice('');
     try {
+      if (action === 'publish' && !await review(summarizeSite(snapshot, JSON.parse(published)))) return false;
+      setFailedAction(null);
       const res = await fetch('/api/admin/site', {
         method: 'PUT', signal: AbortSignal.timeout(15000), headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: snapshot, revision: revisionRef.current, action }),
@@ -102,7 +108,7 @@ export function SiteManager({initial, initialArea, initialPreview}: {initial?: I
       if (!automatic) setNotice(action === 'publish' ? 'Perubahan website sudah tayang.' : 'Draft tersimpan.');
       else notify('Draft tersimpan.', {id:'autosave', duration:2500});
       return true;
-    } catch (e) { setError(draftSaveMessage(e)); return false; }
+    } catch (e) { setFailedAction(action); setError(draftSaveMessage(e)); return false; }
     finally { mutationLock.current = false; setOperation(null); setBusy(false); }
   }
   const update = (key: string, value: string) =>
@@ -165,11 +171,12 @@ export function SiteManager({initial, initialArea, initialPreview}: {initial?: I
 
   return <div className="works-manager cms-manager site-editor">
     {confirmation}
+    {publicationReview}
     <header className="site-editor-header">
       <h1>Konten Website &amp; CV</h1>
       {content&&<PublicationBar dirty={dirty} unpublished={saved!==published} busy={busy} publishing={operation==='publish'}
         savingDraft={operation==='save'} onSaveDraft={()=>{void save('save');}}
-        publishLabel="Terbitkan" offline={!autosave.online} failed={autosave.failed} onPublish={()=>{void save('publish');}}/>}
+        failedAction={failedAction} publishLabel="Terbitkan" offline={!autosave.online} failed={autosave.failed} onPublish={()=>{void save('publish');}}/>}
     </header>
     <nav className="site-editor-nav" aria-label="Ruang editor">
       {([{id:'website',label:'Website'},{id:'cv',label:'CV'},{id:'settings',label:'Pengaturan & Warna'}] as const).map(entry=>

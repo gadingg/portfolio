@@ -16,9 +16,24 @@ test('publication bar shows the action without a redundant change status or scop
  assert.equal($('input[type=checkbox]:checked').length,0);
  assert.equal($('[role=status], .wm-save-scope').length,0);
 });
-test('offline and failed saves are explicit and only the main action offers retry',()=>{
+test('retry after a draft failure cannot invoke publication',()=>{
  let $=render({offline:true});assert.equal($('button:disabled').length,1);assert.match($('[role=status]').text(),/Tidak ada koneksi/);
- $=render({failed:true,dirty:false});assert.equal($('button').length,1);assert.equal($('.admin-action-label > span[aria-hidden=false]').text(),'Coba lagi');assert.equal($('button:disabled').length,0);
+ const calls=[];
+ const result=PublicationBar({...base,failed:true,failedAction:'save',onSaveDraft:()=>calls.push('save'),onPublish:()=>calls.push('publish')});
+ const actions=React.Children.toArray(result.props.children[1].props.children).filter(node=>node.type==='button');
+ assert.equal(actions.length,1);
+ actions[0].props.onClick();
+ assert.deepEqual(calls,['save']);
+ $=render({failed:true,failedAction:'publish',dirty:false});
+ assert.equal($('.admin-action-label > span[aria-hidden=false]').text(),'Coba terbitkan');
+});
+test('collection publication leaves private new drafts in the draft workspace', () => {
+ const {collectionPublication,publishOneWork}=lib('lib/work-publication.ts');
+ const live=work('live');
+ const privateDraft=work('draft',{published:false});
+ assert.deepEqual(collectionPublication([live,privateDraft],[live]),[live]);
+ assert.deepEqual(collectionPublication([{...live,published:false},privateDraft],[live]),[{...live,published:false}]);
+ assert.deepEqual(publishOneWork([live,{...privateDraft,published:true}],[live],'draft').items.map(item=>item.id),['live','draft']);
 });
 const ts=require('typescript'),fs=require('node:fs');
 test('manual save observes real connectivity and failed retry without browser storage',async()=>{

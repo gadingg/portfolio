@@ -115,7 +115,7 @@ export const WorkItemSchema = WorkDraftItemSchema.superRefine((item, ctx) => {
     ctx.addIssue({
       code: 'custom',
       path: ['url'],
-      message: 'Tautan wajib diisi untuk karya asli yang ditampilkan.',
+      message: item.kind === 'video' ? activeVideoSource(item) === 'file' ? 'Pilih file video.' : 'Isi link Instagram.' : 'Isi link aplikasi.',
     });
   if (item.published && item.kind === 'design' && !item.image)
     ctx.addIssue({

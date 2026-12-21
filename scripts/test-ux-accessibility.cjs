@@ -57,8 +57,11 @@ test('cover uploads expose a pending skeleton then a toast; repeated uploads sti
     complete();await again;assert.equal(notices.length,2);
     tree=render();
     await find(tree,el=>el.type==='input'&&el.props.type==='file').props.onChange({target:{files:[new File([new Uint8Array(4*1024*1024+1)],'large.png',{type:'image/png'})]}});
-    assert.equal(calls,2);assert.equal(notices.at(-1).options.tone,'error');
-    assert.match(notices.at(-1).message,/Maksimal 4 MB/);
+    tree=render();
+    assert.equal(calls,2);
+    const rejected=find(tree,el=>el.props?.['aria-label']==='File ditolak');
+    assert.ok(rejected);
+    assert.match(JSON.stringify(rejected),/hingga 4 MB/);
   }finally{global.fetch=original;}
 });
 
@@ -113,4 +116,34 @@ test('secondary text, process numbers and destructive labels meet AA contrast',(
     const [light,dark]=[luminance(fg),luminance(bg)].sort((a,b)=>b-a);
     assert.ok((light+.05)/(dark+.05)>=4.5,`${fg} on ${bg}`);
   }
+});
+
+test('video batch stages valid MP4 and WebM files even if another format is rejected', async () => {
+  const transfers=[];
+  let staged;
+  const h=harness('components/admin/FileDrop.tsx',{
+    './AdminSkeleton':{AdminSkeleton:()=>null}, './AdminToasts':{useAdminToast:()=>()=>{}},
+    '@/lib/work-images':{},
+    '@/lib/video-upload':{
+      uploadPortfolioVideo: async file=>{
+        transfers.push(file.name);
+        return {url:'/media/'+file.name,filename:file.name,type:file.type};
+      },
+      captureVideoCover:async ()=>new Blob(['poster']),
+      uploadCover:async ()=>'/media/poster.jpg',
+    },
+  });
+  const props={accept:h.module.videoFormats,multiple:true,picker:true,onUploaded(){assert.fail('use batch callback');},
+    onBatchUploaded(files,isBatch){staged={files,isBatch};}};
+  const render=()=>h.render(()=>h.module.FileDrop(props));
+  await find(render(),el=>el.type==='input'&&el.props.type==='file').props.onChange({target:{files:[
+    new File(['mp4'],'first.mp4',{type:'video/mp4'}),
+    new File(['webm'],'second.webm',{type:'video/webm'}),
+    new File(['mov'],'third.mov',{type:'video/quicktime'}),
+  ]}});
+  assert.deepEqual(transfers,['first.mp4','second.webm']);
+  assert.equal(staged.isBatch,true);
+  assert.equal(staged.files.length,2);
+  assert.equal(staged.files[1].cover,'/media/poster.jpg');
+  assert.match(JSON.stringify(find(render(),el=>el.props?.['aria-label']==='File ditolak')),/third.mov/);
 });

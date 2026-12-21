@@ -28,7 +28,12 @@ export function Overview({ draft, published, engagement, days }: {
       <div><h1>Ringkasan</h1></div>
       <div className="overview-actions">
         <AdminLink className="wm-button" href="/admintgadink/dashboard/site?area=home">Edit homepage</AdminLink>
-        <AdminLink className="wm-button wm-primary" href="/admintgadink/dashboard/works">Kelola portofolio</AdminLink>
+        <details className="wm-action-menu wm-collection-menu">
+          <summary className="wm-button wm-primary">Tambah portofolio</summary>
+          <div className="wm-menu-panel">
+            {(['webapp','design','video'] as const).map(kind => <AdminLink key={kind} href={`/admintgadink/dashboard/works?kind=${kind}&add=1`}>{workLabels[kind]}</AdminLink>)}
+          </div>
+        </details>
       </div>
     </header>
 
