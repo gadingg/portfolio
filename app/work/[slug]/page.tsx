@@ -5,7 +5,10 @@ import {caseMotion} from '@/lib/case-motion';
 import { CaseResults } from '@/components/public/study-case/CaseResults';
 import { CaseTour } from '@/components/public/study-case/CaseTour';
 import { caseOutcomes, caseTour, withoutRepeatedHeading } from '@/lib/case-story';
+import { CaseMoment } from '@/components/public/study-case/CaseMoment';
+import { caseMoment, splitAround } from '@/lib/case-moment';
 import '@/components/public/study-case/case-story.css';
+import '@/components/public/study-case/case-moment.css';
 import React from 'react';
 import { CaseOverview } from '@/components/public/study-case/CaseOverview';
 import { editorialCaseLayout } from '@/lib/case-layout';
@@ -132,10 +135,13 @@ export default async function StudyCasePage({
     : blocks;
   const outcomes = presentation ? caseOutcomes(presentation) : null;
   const tour = presentation ? caseTour(presentation) : null;
-  // The tour covers the same screens as the walkthrough video, so a case shows one or the other.
-  const motion = presentation && !tour ? caseMotion(presentation) : null;
+  const moment = presentation ? caseMoment(presentation) : null;
+  // A tour of the same screens as the walkthrough video takes its place.
+  const motion = presentation && !tour?.replacesVideo ? caseMotion(presentation) : null;
   const shownElsewhere = new Set([...(outcomes?.usedBlocks || []), ...(tour?.usedBlocks || [])]);
   const narrativeBlocks = withoutRepeatedHeading(storyBlocks.filter((block) => !shownElsewhere.has(block.id)), motion?.title);
+  const [before, after] = splitAround(narrativeBlocks, moment);
+  const wideEnding = Boolean(tour || moment);
 
   return (
     <div className="showcase" id="case-top">
@@ -182,13 +188,16 @@ export default async function StudyCasePage({
           {outcomes && <CaseResults outcomes={outcomes} />}
           <CaseOverview problem={problem} approach={approach} outcome={outcome}/>
 
-          {tour ? <CaseTour tour={tour} /> : <CaseMotion motion={motion}/>}
+          <CaseMotion motion={motion}/>
+          {tour && <CaseTour tour={tour} />}
 
           <div className="case-narrative mx-auto mt-12 max-w-3xl">
-            {narrativeBlocks.length > 0 && <StudyCaseRenderer blocks={narrativeBlocks} />}
-            {!tour && <NextProjectNav nextProject={nextProject} />}
+            {before.length > 0 && <StudyCaseRenderer blocks={before} />}
+            {!wideEnding && <NextProjectNav nextProject={nextProject} />}
           </div>
-          {tour && <NextProjectNav nextProject={nextProject} feature />}
+          {moment && <CaseMoment moment={moment} />}
+          {after.length > 0 && <div className="case-narrative mx-auto mt-12 max-w-3xl"><StudyCaseRenderer blocks={after} /></div>}
+          {wideEnding && <NextProjectNav nextProject={nextProject} feature />}
         </article>
       </main>
 

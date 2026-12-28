@@ -1,6 +1,6 @@
 import type { CMSBlock } from './content-blocks';
 
-type StoryBlock = Pick<CMSBlock, 'id' | 'block_type' | 'content_json'>;
+export type StoryBlock = Pick<CMSBlock, 'id' | 'block_type' | 'content_json'>;
 type Study = { slug: string; impact?: string; blocks: StoryBlock[] };
 
 export type CaseResult = { prefix?: string; amount: number; suffix?: string; label: string };
@@ -10,7 +10,7 @@ export type CaseOutcomes = { title: string; lead: CaseResult; supporting: CaseRe
 export type Camera = { x: number; y: number; zoom: number };
 export type TourImage = { src: string; width: number; height: number };
 export type TourStep = { id: string; title: string; body: string; image: number; alt: string; wide: Camera; close: Camera };
-export type CaseTour = { label: string; images: TourImage[]; steps: TourStep[]; usedBlocks: string[] };
+export type CaseTour = { label: string; images: TourImage[]; steps: TourStep[]; usedBlocks: string[]; replacesVideo: boolean };
 
 const plain = (value: unknown) => String(value ?? '').replace(/\s+/g, ' ').trim();
 const sameText = (a: unknown, b: unknown) => plain(a).toLowerCase() === plain(b).toLowerCase();
@@ -61,27 +61,41 @@ const metaImages: TourImage[] = [
   { src: '/assets/work/meta-report-focus.webp', width: 1448, height: 1086 },
   { src: '/assets/work/meta-report-macbooks.webp', width: 1448, height: 1086 },
 ];
-const metaShots: (Omit<TourStep, 'id' | 'title' | 'body'> & { heading: string })[] = [
+type Shot = Omit<TourStep, 'id' | 'title' | 'body'> & { heading: string };
+const metaShots: Shot[] = [
   { heading: 'Manual reporting in Figma', image: 0, alt: 'Grafik Overview Iklan yang membandingkan hasil Meta Ads dan respons WhatsApp antar-batch.', wide: { x: .42, y: .72, zoom: 1.3 }, close: { x: .74, y: .75, zoom: 2 } },
   { heading: 'Campaign records', image: 1, alt: 'Panel Pilih Batch dengan periode campaign, hasil Meta, respons WhatsApp, dan konversi.', wide: { x: .746, y: .455, zoom: 2.2 }, close: { x: .69, y: .47, zoom: 3.4 } },
   { heading: 'Campaign and agent performance', image: 0, alt: 'Ringkasan anggaran terpakai, total impresi, dan respons WhatsApp di bawah menu Distribusi Leads dan Kinerja Agen.', wide: { x: .4, y: .39, zoom: 1.35 }, close: { x: .76, y: .4, zoom: 2.1 } },
   { heading: 'AI-assisted campaign review', image: 0, alt: 'Menu Konsultan AI di baris navigasi dashboard Rekap Meta Ads.', wide: { x: .76, y: .24, zoom: 2.1 }, close: { x: .8, y: .2, zoom: 2.6 } },
 ];
 
+const mbgShots: Shot[] = [
+  { heading: 'Agent activity and rewards', image: 0, alt: 'Tiga layar PROGRAM MBG: mekanisme poin, leaderboard, dan input poin.', wide: { x: .5, y: .5, zoom: 1 }, close: { x: .5, y: .5, zoom: 1 } },
+  { heading: 'Points and program rules', image: 0, alt: 'Halaman Mekanisme Point dengan nilai poin untuk tiap aktivitas.', wide: { x: .18, y: .5, zoom: 2.5 }, close: { x: .18, y: .5, zoom: 2.6 } },
+  { heading: 'Point history', image: 0, alt: 'Leaderboard bulanan dengan podium tiga besar dan tombol Detail Poin.', wide: { x: .5, y: .48, zoom: 1.9 }, close: { x: .5, y: .5, zoom: 2.1 } },
+  { heading: 'Activity entry for admins', image: 0, alt: 'Form Input Poin dengan pilihan Input Cepat dan Input Bulk.', wide: { x: .82, y: .42, zoom: 2.5 }, close: { x: .82, y: .42, zoom: 2.6 } },
+];
+
+const tours: Record<string, { label: string; images: TourImage[]; shots: Shot[]; replacesVideo: boolean }> = {
+  metaads: { label: 'Dashboard Rekap Meta Ads, bergeser ke bagian yang sedang dijelaskan.', images: metaImages, shots: metaShots, replacesVideo: true },
+  mbg: { label: 'Tiga layar PROGRAM MBG, bergeser ke layar yang sedang dijelaskan.', images: [{ src: '/assets/work/mbg-mobile-showcase.webp', width: 1448, height: 1086 }], shots: mbgShots, replacesVideo: false },
+};
+
 /** Returns null when the published story no longer matches the shots, so the regular block layout takes over. */
 export function caseTour(study: Study): CaseTour | null {
-  if (study.slug !== 'metaads') return null;
+  const config = Object.hasOwn(tours, study.slug) ? tours[study.slug] : null;
+  if (!config) return null;
   const steps: TourStep[] = [], usedBlocks: string[] = [];
-  for (const { heading, ...shot } of metaShots) {
+  for (const { heading, ...shot } of config.shots) {
     const index = study.blocks.findIndex(block => block.block_type === 'heading' && sameText(block.content_json.text, heading));
     const title = study.blocks[index], body = study.blocks[index + 1];
     if (index < 0 || body?.block_type !== 'paragraph') return null;
     steps.push({ id: title.id, title: plain(title.content_json.text), body: String(body.content_json.text), ...shot });
     usedBlocks.push(title.id, body.id);
     const image = study.blocks[index + 2];
-    if (image?.block_type === 'image' && metaImages.some(({ src }) => src === image.content_json.url)) usedBlocks.push(image.id);
+    if (image?.block_type === 'image' && config.images.some(({ src }) => src === image.content_json.url)) usedBlocks.push(image.id);
   }
-  return { label: 'Dashboard Rekap Meta Ads, bergeser ke bagian yang sedang dijelaskan.', images: metaImages, steps, usedBlocks };
+  return { label: config.label, images: config.images, steps, usedBlocks, replacesVideo: config.replacesVideo };
 }
 
 /** Keeps the image covering the frame, whatever region was asked for. */

@@ -72,7 +72,7 @@ export function CaseTour({ tour }: { tour: Tour }) {
     return () => { disposed = true; revert(); };
   }, [tour]);
 
-  return <section ref={root} className="case-tour" aria-label="Dashboard walkthrough">
+  return <section ref={root} className="case-tour" aria-label="App walkthrough">
     <div className="case-tour-stage" role="img" aria-label={tour.label}>
       {tour.images.map((image, index) => {
         const opening = tour.steps.find(step => step.image === index);
