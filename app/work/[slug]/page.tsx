@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { CaseAppActions } from '@/components/public/study-case/CaseAppActions';
 import {CaseMotion} from '@/components/public/study-case/CaseMotion';
 import {caseMotion} from '@/lib/case-motion';
+import { CaseResults } from '@/components/public/study-case/CaseResults';
+import { CaseTour } from '@/components/public/study-case/CaseTour';
+import { caseOutcomes, caseTour, withoutRepeatedHeading } from '@/lib/case-story';
+import '@/components/public/study-case/case-story.css';
 import React from 'react';
 import { CaseOverview } from '@/components/public/study-case/CaseOverview';
 import { editorialCaseLayout } from '@/lib/case-layout';
@@ -123,9 +127,15 @@ export default async function StudyCasePage({
   const firstBlockHeading = blocks[0]?.block_type === 'heading'
     ? ((blocks[0].content_json as { text?: string })?.text || '').trim()
     : '';
-  const narrativeBlocks = hasOverview && /^(project\s*overview|overview)$/i.test(firstBlockHeading)
+  const storyBlocks = hasOverview && /^(project\s*overview|overview)$/i.test(firstBlockHeading)
     ? blocks.slice(1)
     : blocks;
+  const outcomes = presentation ? caseOutcomes(presentation) : null;
+  const tour = presentation ? caseTour(presentation) : null;
+  // The tour covers the same screens as the walkthrough video, so a case shows one or the other.
+  const motion = presentation && !tour ? caseMotion(presentation) : null;
+  const shownElsewhere = new Set([...(outcomes?.usedBlocks || []), ...(tour?.usedBlocks || [])]);
+  const narrativeBlocks = withoutRepeatedHeading(storyBlocks.filter((block) => !shownElsewhere.has(block.id)), motion?.title);
 
   return (
     <div className="showcase" id="case-top">
@@ -169,14 +179,16 @@ export default async function StudyCasePage({
               </figcaption>
             )}
           </figure>
+          {outcomes && <CaseResults outcomes={outcomes} />}
           <CaseOverview problem={problem} approach={approach} outcome={outcome}/>
 
-          {presentation&&<CaseMotion motion={caseMotion(presentation)}/>}
+          {tour ? <CaseTour tour={tour} /> : <CaseMotion motion={motion}/>}
 
           <div className="case-narrative mx-auto mt-12 max-w-3xl">
             {narrativeBlocks.length > 0 && <StudyCaseRenderer blocks={narrativeBlocks} />}
-            <NextProjectNav nextProject={nextProject} />
+            {!tour && <NextProjectNav nextProject={nextProject} />}
           </div>
+          {tour && <NextProjectNav nextProject={nextProject} feature />}
         </article>
       </main>
 

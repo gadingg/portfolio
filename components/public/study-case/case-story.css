@@ -1,0 +1,67 @@
+.showcase .case-results{margin-top:40px}
+.showcase .case-results h2{font-size:clamp(24px,3vw,32px);line-height:1.3;letter-spacing:-.02em}
+.showcase .case-results dl{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;gap:28px 40px;margin-top:20px}
+.showcase .case-results dl>div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:6px;min-width:0}
+.showcase .case-results dt{color:var(--secondary);font-size:14px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.showcase .case-results dd{margin:0;color:var(--ink);font-size:clamp(26px,3.4vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.035em;white-space:nowrap}
+.showcase .case-results-lead{grid-column:1/-1}
+.showcase .case-results .case-results-lead dd{color:var(--accent);font-size:clamp(56px,11vw,144px);line-height:1.12;letter-spacing:-.05em}
+/* The transparent total holds the final width and is what screen readers announce while the visible number counts. */
+.showcase .case-results-lead dd{display:inline-grid;font-variant-numeric:tabular-nums}
+.showcase .case-results-lead dd>span{grid-area:1/1}
+.showcase .case-results-total{opacity:0}
+.showcase .case-results>p{margin-top:24px;max-width:60ch;color:var(--secondary);font-size:15px;line-height:1.75}
+
+.showcase .case-results+.case-overview{margin-top:48px}
+.showcase .case-tour{margin-top:56px}
+.showcase .case-tour-stage{display:none}
+.showcase .case-tour-steps{display:grid;gap:56px}
+.showcase .case-tour-step h2{font-size:clamp(26px,3vw,40px);line-height:1.15}
+.showcase .case-tour-step p{margin-top:14px;max-width:60ch;color:var(--secondary);font-size:16px;line-height:1.8;white-space:pre-line}
+.showcase .case-tour-shot{margin-top:24px}
+.showcase :is(.case-tour-stage,.case-tour-shot){position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:var(--surface)}
+.showcase :is(.case-tour-stage,.case-tour-shot) img{position:absolute;inset:0;width:100%;max-width:none;height:100%;transform-origin:0 0}
+.showcase .case-tour-shot img{transform:var(--close)}
+@media(min-width:640px){.showcase .case-tour-shot img{transform:var(--wide)}}
+
+@media(min-width:960px){
+  .showcase .case-results{margin-top:64px}
+  .showcase .case-results dl{grid-template-columns:auto auto auto;align-items:end;column-gap:clamp(40px,6vw,88px)}
+  .showcase .case-results-lead{grid-column:auto}
+  .showcase .case-results+.case-overview{margin-top:72px}
+  .showcase .case-tour{margin-top:96px}
+  .showcase .case-tour-step{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(40px,5vw,72px)}
+  .showcase .case-tour-step h2{grid-row:2}
+  .showcase .case-tour-step p{grid-row:3}
+  .showcase .case-tour-shot{grid-column:2;grid-row:1/-1;margin-top:0}
+}
+
+/* The sticky stage needs scripting to move, so everyone else keeps one still image per step. */
+@media(min-width:960px) and (prefers-reduced-motion:no-preference) and (scripting:enabled){
+  .showcase .case-tour{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(40px,5vw,72px);align-items:start}
+  .showcase .case-tour-stage{display:block;grid-column:2;grid-row:1;position:sticky;top:max(96px,calc(50dvh - 290px));width:min(100%,calc((100dvh - 128px)*4/3));justify-self:end}
+  .showcase .case-tour-steps{grid-column:1;grid-row:1;gap:0}
+  .showcase .case-tour-step{display:flex;flex-direction:column;justify-content:center;min-height:80dvh}
+  .showcase .case-tour-shot{display:none}
+}
+
+.showcase .case-next-feature{margin-top:72px;padding-top:40px;border-top:1px solid var(--line)}
+.showcase .case-next-feature .works-heading{margin:0 0 20px}
+.showcase .case-next-feature .works-heading h2{color:var(--secondary);font-size:18px;font-weight:700;line-height:1.4;letter-spacing:normal}
+.showcase .case-next-feature .work-card,.showcase .case-next-feature .work-card>.work-card-link{padding:0;border:0;border-radius:12px;background:transparent;box-shadow:none;transform:none}
+.showcase .case-next-feature .work-media{aspect-ratio:4/3;overflow:hidden;border-radius:12px}
+.showcase .case-next-feature .work-card-title{margin:24px 0 0;font-size:clamp(30px,5vw,64px);line-height:1.08;letter-spacing:-.04em}
+.showcase .case-next-feature .work-card-description{margin:14px 0 0;max-width:48ch;font-size:16px;line-height:1.7}
+.showcase .case-next-feature .work-card-meta{margin-top:12px}
+@media(min-width:960px){
+  .showcase .case-next-feature{margin-top:96px;padding-top:56px}
+  .showcase .case-next-feature .work-card>.work-card-link{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:1fr auto auto 1fr;column-gap:clamp(40px,5vw,72px)}
+  .showcase .case-next-feature .work-media{grid-column:2;grid-row:1/-1}
+  .showcase .case-next-feature .work-card-title{grid-row:2;margin:0}
+  .showcase .case-next-feature .work-card-description{grid-row:3}
+  .showcase .case-next-feature .work-card-meta{grid-row:4;align-self:start}
+}
+
+/* Saved layouts pin the cover with id-based styles; let the image set the frame height so it is never letterboxed. */
+.showcase .case-editorial .case-cover-art .project-art.device-project-image{aspect-ratio:auto}
+.showcase .case-editorial .case-cover-art .project-art.device-project-image>img{position:static!important;height:auto!important}

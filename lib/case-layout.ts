@@ -89,6 +89,9 @@ export function editorialCaseLayout(layout: VisualLayout, summary?: { problem: s
       if(image.srcSet)cover.attr({src:image.src,srcset:image.srcSet,sizes:caseCoverSizes});
     }
     cover.attr({loading:'eager',fetchpriority:'high',decoding:'async'});
+    // Public pages only: the visual editor saves this markup, so navigation must stay out of it.
+    const intro=$('.case-intro').first();
+    if(intro.length&&!$('.case-back').length)intro.before('<a class="text-link case-back" href="/#work"><svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-left"></use></svg> Back to portfolio</a>');
   }
   $('main').has('.case-intro').first().addClass('case-page');
   if ($('main').length) $('main').first().attr({ id: 'main-content', tabindex: '-1' });
@@ -120,5 +123,6 @@ export function editorialCaseLayout(layout: VisualLayout, summary?: { problem: s
     title.children('svg').remove();
     title.prepend(`<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#${['search','lightbulb','check-check'][index%3]}"></use></svg>`);
   });
+  if(optimizeCover)$('.case-overview .case-summary-step>h2').each((_index,element)=>{element.tagName='h3';});
   return { ...layout, html: $.html() };
 }
