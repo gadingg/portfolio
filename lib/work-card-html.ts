@@ -26,11 +26,13 @@ export function workCardsHTML(items: WorkItem[], collection = false, showcase = 
     const unified = headingTag === 'h3' || collection;
     const badge = unified ? `<span class="work-kind-badge work-kind-${item.kind}">${kindBadges[item.kind]}</span>` : '';
     const thumbnail=workThumbnail(src);
-    const picture = src ? `<img src="${escape(thumbnail.src)}"${thumbnail.srcSet?` srcset="${escape(thumbnail.srcSet)}" sizes="${thumbnail.sizes}"`:''} alt="${escape(item.imageAlt || item.title)}" loading="lazy" decoding="async"/>` : `<span class="work-type-art"><span>${title}</span></span>`;
+    const focus = item.kind === 'video' && item.imageFocus !== undefined ? ` style="object-position:50% ${item.imageFocus}%"` : '';
+    const fill = src && item.kind === 'design' && unified ? `<span class="work-edge-fill" aria-hidden="true" style="--art:url('${escape(thumbnail.srcSet?.split(' ')[0] || src).replace(/&#39;/g, '%27')}')"></span>` : '';
+    const picture = src ? `${fill}<img${focus} src="${escape(thumbnail.src)}"${thumbnail.srcSet?` srcset="${escape(thumbnail.srcSet)}" sizes="${thumbnail.sizes}"`:''} alt="${escape(item.imageAlt || item.title)}" loading="lazy" decoding="async"/>` : `<span class="work-type-art"><span>${title}</span></span>`;
     const destination = item.demo ? 'Preview' : item.caseStudy ? 'View case study' : 'Open app';
     const arrow = '<svg class="icon" aria-hidden="true"><use href="/assets/icons/lucide.svg#arrow-right"></use></svg>';
     if (item.kind === 'webapp') {
-      const content = `<span class="work-media work-art-${item.artwork}">${picture}</span>${badge}<${heading} class="work-card-title">${title}</${heading}>${item.description ? `<p class="work-card-description">${escape(item.description)}</p>` : ''}<div class="work-card-meta"><span class="work-destination">${destination}${arrow}</span></div>`;
+      const content = `<span class="work-media work-art-${item.artwork}">${picture}</span>${badge}<${heading} class="work-card-title">${title}</${heading}>${item.description ? `<p class="work-card-description" lang="id">${escape(item.description)}</p>` : ''}<div class="work-card-meta"><span class="work-destination">${destination}${arrow}</span></div>`;
       return `<article data-ssr-work-id="${escape(item.id)}" class="work-card work-card-webapp">${href ? `<a class="work-card-link" href="${escape(href)}" aria-label="${destination}: ${title}"${href.startsWith('/') ? '' : ' target="_blank" rel="noopener noreferrer"'}>${content}</a>` : `<div class="work-card-link">${content}</div>`}</article>`;
     }
     const file=item.videoSource==='instagram'?'':safeURL(item.videoFile||''),instagramOriginal=instagramURL(item.url);

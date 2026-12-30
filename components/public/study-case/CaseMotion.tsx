@@ -4,6 +4,9 @@ import {createPortal} from 'react-dom';
 import {Pause,Play} from 'lucide-react';
 import {hasPaletteProgress, type CaseMotionConfig} from '@/lib/case-motion';
 
+// Scrolling past interrupts play() and strict browsers block autoplay; neither means the file is broken.
+const cannotPlay=(reason:unknown)=>!(reason instanceof DOMException&&['AbortError','NotAllowedError'].includes(reason.name));
+
 function MotionPlayer({motion}:{motion:CaseMotionConfig}){
   const section=useRef<HTMLElement>(null),video=useRef<HTMLVideoElement>(null);
   const visible=useRef(false),reduced=useRef(false),userPaused=useRef(false);
@@ -19,7 +22,7 @@ function MotionPlayer({motion}:{motion:CaseMotionConfig}){
         player.src=small.matches&&motion.mobileVideo?motion.mobileVideo:motion.video;
         player.load();
       }
-      try{await player.play();setPaused(false);}catch{setPaused(true);}
+      try{await player.play();setPaused(false);}catch(reason){setPaused(true);if(cannotPlay(reason))setFailed(true);}
     }else{
       player.pause();
       setPaused(true);
@@ -33,7 +36,7 @@ function MotionPlayer({motion}:{motion:CaseMotionConfig}){
     reduced.current=preference.matches||saveData;
     if(reduced.current){userPaused.current=true;setPaused(true);}
     function source(){if(loaded)return;loaded=true;player!.src=small.matches&&motion.mobileVideo?motion.mobileVideo:motion.video;player!.load();}
-    async function play(){source();try{await player!.play();if(!disposed)setPaused(false);}catch{if(!disposed){setFailed(true);setPaused(true);}}}
+    async function play(){source();try{await player!.play();if(!disposed)setPaused(false);}catch(reason){if(!disposed){setPaused(true);if(cannotPlay(reason))setFailed(true);}}}
     function sync(){if(visible.current&&!document.hidden&&!reduced.current&&!userPaused.current)void play();else{player!.pause();if(!disposed)setPaused(true);}}
     const loadObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)&&!reduced.current&&!userPaused.current){source();loadObserver.disconnect();}},{rootMargin:'160px'});
     const playObserver=new IntersectionObserver(entries=>{visible.current=entries[0].intersectionRatio>=.2;sync();},{threshold:[0,.2]});

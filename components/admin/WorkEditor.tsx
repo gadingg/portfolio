@@ -114,6 +114,8 @@ export function WorkEditor({item, items, disabled, errors, onChange, onKindChang
           {study && <label>Alamat halaman<input {...attrs('caseStudy.slug')} value={study.slug} onChange={event => onChange({caseStudy:{...study,slug:event.target.value}})}/>
             <small>/work/{study.slug}</small>{error('caseStudy.slug')}</label>}
           <label>Deskripsi gambar (aksesibilitas)<input {...attrs('imageAlt')} maxLength={250} value={item.imageAlt} onChange={event => onChange({imageAlt:event.target.value})}/>{error('imageAlt')}</label>
+          {item.kind === 'video' && item.image && <label>Posisi potongan thumbnail<input type="range" min={0} max={100} value={item.imageFocus ?? 20} aria-valuetext={`${item.imageFocus ?? 20}% dari atas`} onChange={event => onChange({imageFocus:Number(event.target.value)})}/>
+            <small>Geser ke kiri untuk menampilkan bagian atas, ke kanan untuk bagian bawah.</small></label>}
           <SettingsDisclosure title="Link gambar" icon={<LinkIcon size={18}/>}>
             <label>Link file<input value={item.image} inputMode="url" onChange={event => onChange({image:event.target.value})}/>{error('image')}</label>
           </SettingsDisclosure>

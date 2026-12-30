@@ -162,7 +162,7 @@ export default async function StudyCasePage({
                 {project.title}
               </h1>
               {project.subtitle && (
-                <p>
+                <p lang="id">
                   {project.subtitle}
                 </p>
               )}

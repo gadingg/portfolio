@@ -54,6 +54,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             return (
               <p
                 key={block.id || index}
+                lang="id"
                 className="case-copy mb-7 max-w-3xl text-base leading-[1.85] text-[var(--secondary)] sm:text-lg"
               >
                 {paragraph.text}
@@ -67,7 +68,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             const widthMode = image.width_mode || 'standard';
             if(image.url==='/assets/work/meta-report-macbooks.webp' && ['meta-trend','meta-batch'].includes(image.focus||''))return <figure key={block.id||index} className="case-visual case-evidence my-10">
               <div className={`case-evidence-frame ${image.focus}`}><Image src={image.url} alt={image.alt} width={1448} height={1086} sizes="(max-width: 767px) 200vw, 1600px"/></div>
-              {image.caption&&<figcaption>{image.caption}</figcaption>}
+              {image.caption&&<figcaption lang="id">{image.caption}</figcaption>}
             </figure>;
             return (
               <figure
@@ -85,7 +86,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                   />
                 </div>
                 {image.caption && (
-                  <figcaption className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
+                  <figcaption lang="id" className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
                     {image.caption}
                   </figcaption>
                 )}
@@ -144,7 +145,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                       />
                     </div>
                     {image.caption && (
-                      <figcaption className="mt-2 text-xs leading-relaxed text-[var(--secondary)]">
+                      <figcaption lang="id" className="mt-2 text-xs leading-relaxed text-[var(--secondary)]">
                         {image.caption}
                       </figcaption>
                     )}
@@ -173,7 +174,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
                   </div>
                 </div>
                 {video.caption && (
-                  <figcaption className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
+                  <figcaption lang="id" className="mt-3 max-w-2xl text-xs leading-relaxed text-[var(--secondary)]">
                     {video.caption}
                   </figcaption>
                 )}
@@ -186,7 +187,7 @@ export function StudyCaseRenderer({ blocks }: { blocks: ContentBlock[] }) {
             const items = list.items || [];
             const ListTag=list.ordered?'ol':'ul';
             return (
-              <ListTag key={block.id || index} className="space-y-3 my-6 pl-1">
+              <ListTag key={block.id || index} lang="id" className="space-y-3 my-6 pl-1">
                 {items.map((item: string, i: number) => (
                   <li
                     key={i}

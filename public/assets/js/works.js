@@ -292,7 +292,12 @@
       if(video?.kind==='instagram'){media.href=video.href;media.target='_blank';media.rel='noopener noreferrer';}else media.type='button';
       media.setAttribute('aria-label',`${item.kind==='design'?'Enlarge':video?.label||'Preview'}: ${item.title}`);
     }
-    if(item.image) media.append(image(item.image,item.imageAlt||item.title,'',true));
+    if(item.image){
+      const picture=image(item.image,item.imageAlt||item.title,'',true);
+      if(item.kind==='video'&&item.imageFocus!==undefined)picture.style.objectPosition=`50% ${item.imageFocus}%`;
+      if(item.kind==='design'&&compact){const fill=node('span','work-edge-fill');fill.setAttribute('aria-hidden','true');fill.style.setProperty('--art',`url('${(picture.srcset.split(' ')[0]||picture.src).replace(/'/g,'%27')}')`);media.append(fill);}
+      media.append(picture);
+    }
     else if(item.artwork==='listing')media.append(image('/assets/work/listing-hub.jpg',item.title,'work-app-capture'));
     else {const art=node('span','work-type-art');for(const line of artworkText[item.artwork]||[item.title])art.append(node('span','',line));media.append(art);}
     if(item.kind==='video'){
@@ -312,7 +317,7 @@
         caption.append(heading);unit.append(caption);
       }else{
         unit.append(heading);
-        if(app&&item.description)unit.append(node(href?'p':'span','work-card-description',summary(item.description)));
+        if(app&&item.description){const description=node(href?'p':'span','work-card-description',summary(item.description));description.lang='id';unit.append(description);}
       }
     }
     const meta=node(app&&!href?'span':'div','work-card-meta');
@@ -403,6 +408,24 @@
     for(let i=0;i<Math.max(designs.length,videos.length);i++){if(designs[i])artwork.push(designs[i]);if(videos[i])artwork.push(videos[i]);}
     return [...featured,...artwork].slice(0,6);
   }
+  // Phones show one card per row, so the full list opens in two steps.
+  const PHONE_CARDS=8;
+  let listExpanded=false;
+  function limitPhoneList(){
+    const group=groups.find(item=>item.dataset.collection);if(!group)return;
+    const list=group.querySelector('[data-works-list]'),cards=[...list.querySelectorAll(':scope > .work-card')];
+    let more=group.querySelector('.works-show-all');
+    const narrowed=filterKind!=='all'||!!search?.value.trim();
+    const limited=!listExpanded&&!narrowed&&cards.length>PHONE_CARDS+2;
+    list.classList.toggle('is-phone-limited',limited);
+    if(!limited){more?.remove();return;}
+    if(!more){
+      more=node('button','button button-outline works-show-all');more.type='button';
+      more.addEventListener('click',()=>{listExpanded=true;const next=list.querySelectorAll(':scope > .work-card')[PHONE_CARDS];limitPhoneList();next?.querySelector('a,button')?.focus({preventScroll:true});});
+      list.after(more);
+    }
+    more.textContent=`Show all ${cards.length} projects`;
+  }
   function renderItems(data, hydrate = false) {
       snapshot=data;
       const eligible=data.items.filter(item=>item.published&&!(item.kind==='webapp'&&item.demo));
@@ -488,6 +511,7 @@
           else status.textContent='No matching work.';
         }
       }
+      limitPhoneList();
       document.dispatchEvent(new Event('portfolio:works-ready'));
   }
   async function load() {

@@ -15,7 +15,7 @@ export function NextProjectNav({ nextProject: project, feature = false }: { next
     aria-labelledby={`${id}-title ${id}-cta`} aria-describedby={description ? `${id}-description` : undefined}>
     <div className="work-media"><ProjectArtwork project={project} /></div>
     <h3 className="work-card-title" id={`${id}-title`}>{project.title}</h3>
-    {description && <p className="work-card-description" id={`${id}-description`}>{description}</p>}
+    {description && <p lang="id" className="work-card-description" id={`${id}-description`}>{description}</p>}
     <div className="work-card-meta">
       <span className="work-destination" id={`${id}-cta`}>
         Next Case Study

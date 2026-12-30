@@ -85,6 +85,8 @@ export const WorkDraftItemSchema = z.object({
     )
     .default(''),
   imageAlt: z.string().max(250).default(''),
+  // Vertical focus of a cropped video thumbnail: 0 keeps the top, 100 the bottom.
+  imageFocus: z.number().min(0).max(100).optional(),
   url: z
     .string()
     .max(2000)
