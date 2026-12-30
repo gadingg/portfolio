@@ -29,7 +29,7 @@ export function caseOutcomes(study: Study): CaseOutcomes | null {
 
   if (study.slug === 'metaads') {
     const index = study.blocks.findIndex(block => block.block_type === 'paragraph'
-      && ['IDR 20M', '3 property closings', 'IDR 118M gross commission'].every(fact => plain(block.content_json.text).includes(fact)));
+      && ['IDR 20M', '3 property closings'].every(fact => plain(block.content_json.text).includes(fact)));
     if (index < 0) return null;
     const paragraph = study.blocks[index], heading = study.blocks[index - 1];
     const text = plain(paragraph.content_json.text);
@@ -39,9 +39,8 @@ export function caseOutcomes(study: Study): CaseOutcomes | null {
     const titled = heading?.block_type === 'heading';
     return {
       title: titled ? plain(heading.content_json.text) : 'Campaign results',
-      lead: { prefix: 'Rp', amount: 118, suffix: ' juta', label: 'komisi kotor' },
+      lead: { amount: 3, label: 'closing properti' },
       supporting: [
-        { amount: 3, label: 'closing properti' },
         { prefix: 'Rp', amount: 20, suffix: ' juta', label: 'budget Meta Ads yang dikelola' },
       ],
       note,

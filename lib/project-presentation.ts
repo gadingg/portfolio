@@ -32,7 +32,7 @@ export const projectPresentations: Record<string, {
       { title: 'Report once. Use it again.', body: 'Campaign, hasil performance, dan preview iklan dicatat dalam satu sistem. History menyimpan listing, periode, PIC, dan respon audiens sehingga campaign lebih mudah ditelusuri.' },
       { title: 'Make evaluation more objective.', body: 'Distribusi leads dan kinerja agent memberi gambaran jumlah campaign, respon WhatsApp yang ditangani, serta bulan aktif. Program subsidi ads personal juga punya rekap budget dan hasil leads yang lebih jelas.' },
       { title: 'Turn the recap into a next action.', body: 'Konsultan AI membaca data yang telah direkap untuk membantu mencari campaign bermasalah, melihat iklan terbaik, mengevaluasi PIC, dan menyusun rekomendasi berikutnya.' },
-      { title: 'Marketing impact, with context.', body: 'Pengelolaan budget Meta Ads IDR 20M turut berkontribusi pada 3 property closings dan IDR 118M gross commission. Hasil ini merupakan kontribusi bersama proses marketing dan penanganan leads, bukan revenue yang dihasilkan iklan sendirian.' },
+      { title: 'Marketing impact, with context.', body: 'Pengelolaan budget Meta Ads IDR 20M turut berkontribusi pada 3 property closings. Hasil ini merupakan kontribusi bersama proses marketing dan penanganan leads, bukan hasil iklan semata.' },
     ],
   },
   'program-mbg-real-time-leaderboard': {

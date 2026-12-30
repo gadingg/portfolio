@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),{load}=requ
 const {runtime}=require('./cms-script-runtime.cjs'),run=runtime();
 const {caseOutcomes,caseTour,cameraTransform,withoutRepeatedHeading}=run('lib/case-story.ts');
 const block=(id,block_type,content_json)=>({id,block_type,content_json});
-const result='Pengelolaan budget Meta Ads IDR 20M turut berkontribusi pada 3 property closings dan IDR 118M gross commission. Hasil ini merupakan kontribusi bersama proses marketing dan penanganan leads, bukan revenue yang dihasilkan iklan sendirian.';
+const result='Pengelolaan budget Meta Ads IDR 20M turut berkontribusi pada 3 property closings. Hasil ini merupakan kontribusi bersama proses marketing dan penanganan leads, bukan hasil iklan semata.';
 const blocks=[
   block('r-h','heading',{text:'Campaign results'}),block('r-p','paragraph',{text:result}),
   ...['Manual reporting in Figma','Campaign records','Campaign and agent performance','AI-assisted campaign review'].flatMap((text,i)=>[block(`h${i}`,'heading',{text}),block(`p${i}`,'paragraph',{text:`Cerita ${i}`})]),
@@ -10,12 +10,12 @@ const blocks=[
 
 test('Meta Ads figures keep their shared-contribution note and disappear when the copy changes',()=>{
   const outcomes=caseOutcomes({slug:'metaads',blocks});
-  assert.equal(outcomes.lead.amount,118);
-  assert.deepEqual(outcomes.supporting.map(({amount})=>amount),[3,20]);
+  assert.equal(outcomes.lead.amount,3);
+  assert.deepEqual(outcomes.supporting.map(({amount})=>amount),[20]);
   assert.match(outcomes.note,/^Hasil ini merupakan kontribusi bersama/);
   assert.deepEqual(outcomes.usedBlocks,['r-h','r-p']);
   const edited=text=>caseOutcomes({slug:'metaads',blocks:[block('r-h','heading',{text:'Campaign results'}),block('r-p','paragraph',{text})]});
-  assert.equal(edited(result.replace('118M','130M')),null);
+  assert.equal(edited(result.replace('IDR 20M','IDR 25M')),null);
   assert.equal(edited(result.split('. ')[0]+'.'),null);
   assert.equal(caseOutcomes({slug:'metaads',blocks:[...blocks,block('m','metrics',{items:[]})]}),null);
 });
